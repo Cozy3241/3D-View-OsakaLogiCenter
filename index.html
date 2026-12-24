@@ -67,7 +67,7 @@
             大ロジ倉庫 3D巡回モデル <span class="text-sky-400 font-semibold">（標準保管プラン・1F〜4F）</span>
           </h1>
           <p class="text-[10px] text-slate-400 hidden md:block">
-            X: 1〜13（7mピッチ・13-14:1.5m）／Y: A〜E（7.4mピッチ・北西斜めカット）／E1・E2・E3棟
+            X: 1〜13（6.4mピッチ・13-14:1.5m）／Y: A〜E（7.4mピッチ・北西斜めカット）／E1・E2・E3棟
           </p>
         </div>
       </div>
@@ -143,7 +143,7 @@
           </button>
           <button data-vp="2f-work" type="button"
             class="vp-btn px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 hover:border-sky-400/60 border border-slate-700 text-left text-slate-200 transition">
-            2F 作業・軽量ラック
+            2F E1テナー・柱離隔
           </button>
           <button data-vp="2f-rack" type="button"
             class="vp-btn px-2 py-1.5 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 hover:border-sky-400/60 border border-slate-700 text-left text-slate-200 transition">
@@ -205,19 +205,23 @@
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">凡例（標準保管プラン・段数）</div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-sky-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">テナー保管（14×11 / 11×11 H1500・2〜3段）</span>
+          <span class="text-slate-300">テナー保管（1600×1200 H1700・2〜3段）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">ベタ置き・圧縮保管（2段／3段）</span>
+          <span class="text-slate-300">ベタ置き荷物（1400×1200 H1700・1〜3段）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-fuchsia-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">軽量ラック（1段/平置き相当・1515/1200×450）</span>
+          <span class="text-slate-300">軽量ラック（1515×450 / 1200×450）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-rose-500/80 inline-block shrink-0"></span>
-          <span class="text-slate-300">荷捌き・作業・事務所エリア</span>
+          <span class="text-slate-300">荷捌き・作業・事務所・メンテエリア</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-sm bg-teal-400/80 inline-block shrink-0"></span>
+          <span class="text-slate-300">EV・階段コア（全層共通吹抜・シャフト）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-blue-500/80 inline-block shrink-0"></span>
@@ -234,11 +238,11 @@
       <section class="bg-slate-900/85 rounded-xl p-2.5 border border-sky-500/30 text-[11px] flex flex-col gap-1">
         <div class="font-bold text-sky-300 mb-0.5">プラン容量目安（100%満床換算）</div>
         <div class="flex justify-between text-slate-300">
-          <span>テナー保管</span>
+          <span>テナー保管（図面計762台）</span>
           <span class="font-mono font-semibold text-white">2,612 枚</span>
         </div>
         <div class="flex justify-between text-slate-300">
-          <span>ベタ置き保管</span>
+          <span>ベタ置き保管（図面計708台）</span>
           <span class="font-mono font-semibold text-white">2,014 枚</span>
         </div>
         <div class="flex justify-between text-slate-200 border-t border-slate-800 pt-1 mt-0.5">
@@ -246,11 +250,11 @@
           <span class="font-mono font-bold text-emerald-400">4,626枚 / 362,890才</span>
         </div>
         <div class="flex justify-between text-slate-300">
-          <span>2F 軽量ラック</span>
+          <span>2F 軽量ラック（174台）</span>
           <span class="font-mono font-semibold text-fuchsia-300">4,120 スロット</span>
         </div>
         <p class="text-[10px] text-slate-400 pt-1 leading-snug">
-          ※14×11:85才/PLT、11×11:65才/PLT、ベタ:85才/PLT、4Fは2段制限前提。実運用平均は50〜70%目安。
+          ※14×11:85才/PLT、11×11:65才/PLT、ベタ:85才/PLT、4Fは2段制限前提。Xピッチ6.4m・柱歯抜け回避適用。
         </p>
       </section>
     </aside>
@@ -283,16 +287,12 @@
       'use strict';
 
       // =========================================================================
-      // 1. 建物・フロア・エリア定義（大ロジ建物図面_標準保管プラン_20261218_2.pdf 準拠）
+      // 1. 建物・フロア・通り芯定義（CAD図面実比率 X=6.4m / Y=7.4m 準拠）
       // =========================================================================
-      // ワールド座標系（右手系）:
-      //   +X: 西(X1) -> 東(X13)
-      //   +Y: 下(1F) -> 上(4F)  ※1Fが床高さ 0m、上に向かって2F・3F・4Fが積み上がる
-      //   +Z: 北(Y-E) -> 南(Y-A)
-      const X_PITCH = 7.0;                  // X1〜X13: 7,000mmピッチ（12スパン = 84.0m）
-      const X_EXT = 1.5;                    // X13〜X14延長: 1,500mm
-      const Y_PITCH = 7.4;                  // Y A〜E: 7,400mmピッチ（4スパン = 29.6m）
-      const TOTAL_X = 12 * X_PITCH + X_EXT; // 85.5m
+      const X_PITCH = 6.4;                  // X1〜X13: 6,400mmピッチ（12スパン = 76.8m）
+      const X_EXT = 1.5;                    // X13〜X14延長: 1,500mm（保管配置はX13左まで）
+      const Y_PITCH = 7.4;                  // Y E〜A: 7,400mmピッチ（4スパン = 29.6m）
+      const TOTAL_X = 12 * X_PITCH + X_EXT; // 78.3m
       const TOTAL_Y = 4 * Y_PITCH;          // 29.6m
 
       const xPos = (idx1Based) => -TOTAL_X / 2 + (idx1Based - 1) * X_PITCH;
@@ -302,12 +302,12 @@
       };
 
       // =========================================================================
-      // 1b. 3Dカラーパレット定義（柱・テナー・ベタ置き・軽量ラック）
+      // 1b. 3Dカラーパレット定義（現在の表現を維持）
       // =========================================================================
       const COL_COL = {
-        top: 'rgba(148, 163, 184, 0.72)',
-        side: 'rgba(100, 116, 139, 0.62)',
-        stroke: 'rgba(203, 213, 225, 0.65)'
+        top: 'rgba(148, 163, 184, 0.85)',
+        side: 'rgba(100, 116, 139, 0.74)',
+        stroke: 'rgba(226, 232, 240, 0.82)'
       };
       const COL_NEST = {
         top: 'rgba(56, 189, 248, 0.85)',
@@ -325,7 +325,6 @@
         stroke: 'rgba(250, 232, 255, 0.82)'
       };
 
-      // RGBA文字列のRGB部分を下段→上段の濃淡（淡色→濃色）に調整するヘルパー
       function shadeRgba(rgbaStr, tierIdx, totalTiers) {
         const match = rgbaStr.match(/rgba?\(([^)]+)\)/i);
         if (!match) return rgbaStr;
@@ -336,8 +335,7 @@
         const a = parts[3] !== undefined ? Number(parts[3]) : 0.8;
 
         const denom = Math.max(1, totalTiers - 1);
-        const ratio = totalTiers <= 1 ? 0.5 : tierIdx / denom; // 0(下段:淡) -> 1(上段:濃)
-        // 下段は明るく(最大+34)、上段は少し深く(最大-24)して同系色の濃淡を出す
+        const ratio = totalTiers <= 1 ? 0.5 : tierIdx / denom;
         const delta = Math.round(34 * (1 - ratio) - 24 * ratio);
         const nr = Math.max(0, Math.min(255, r + delta));
         const ng = Math.max(0, Math.min(255, g + delta));
@@ -385,7 +383,6 @@
         }
       ];
 
-      // 層間オフセットを加味した各フロアの床面Y座標（下から 1F=0 -> 2F -> 3F -> 4F）
       function getFloorY(floorNum) {
         const spec = FLOOR_SPECS[floorNum - 1];
         if (!spec) return 0;
@@ -393,13 +390,12 @@
         return spec.baseY * factor;
       }
 
-      // 建物外周XZ座標（北西角斜めカット・X13〜X14延長を含む時計回りポリゴン）
       function getBuildingOutlineXZ() {
         const xWest = xPos(1);
         const xEast = xPos(13) + X_EXT;
         const zNorth = zPos('E');
         const zSouth = zPos('A');
-        const cutOffsetX = X_PITCH * 0.65;
+        const cutOffsetX = X_PITCH * 0.68;
         const cutOffsetZ = Y_PITCH * 0.65;
 
         return [
@@ -416,7 +412,7 @@
           floor: 'all',
           yaw: 0.58,
           pitch: 0.38,
-          dist: 96,
+          dist: 92,
           target: [0, 12, 0],
           caption: '施設全体（E1〜E3棟、下から1F→2F→3F→4F）の配置と動線を確認します。'
         },
@@ -424,41 +420,41 @@
           floor: 1,
           yaw: 0.35,
           pitch: 0.42,
-          dist: 42,
-          target: [-14, 2.0, 4],
-          caption: '1F 西側事務所・梁下2,800mm低天井帯・E1/E2/E3荷捌きエリアを確認します。'
+          dist: 40,
+          target: [-9, 2.0, 2],
+          caption: '1F 低天井1段列・E1/E2ベタ置き・荷捌エリア3箇所・E3テナー配置を確認します。'
         },
         '2f-work': {
           floor: 2,
-          yaw: 0.15,
-          pitch: 0.48,
-          dist: 46,
-          target: [0, 9.5, 0],
-          caption: '2F E2棟 中央作業エリアと周辺通路・EV/階段コアの接続を確認します。'
+          yaw: 0.05,
+          pitch: 0.85,
+          dist: 34,
+          target: [-23, 9.5, 0],
+          caption: '2F E1棟全体（A〜B間の5ブロック・B〜C間・D上下・柱歯抜け回避）を確認します。'
         },
         '2f-rack': {
           floor: 2,
-          yaw: -0.45,
-          pitch: 0.42,
-          dist: 36,
-          target: [24, 9.5, -5],
-          caption: '2F E3棟 軽量ラック群（1515×450 / 1200×450・計4,120スロット）を確認します。'
+          yaw: -0.35,
+          pitch: 0.48,
+          dist: 32,
+          target: [22, 9.5, -4],
+          caption: '2F E3棟 軽量ラック46列（X9〜X13左に収容）と南側テナー配置を確認します。'
         },
         '3f-nest': {
           floor: 3,
           yaw: 0.25,
           pitch: 0.44,
-          dist: 48,
-          target: [2, 16.0, -1],
-          caption: '3F テナー保管エリア（14×11 / 11×11 H1500）と荷役通路を確認します。'
+          dist: 46,
+          target: [0, 16.0, -1],
+          caption: '3F 全棟テナー（6.4mスパン・A〜B縦島・柱歯抜け回避・X13左まで）を確認します。'
         },
         '4f-comp': {
           floor: 4,
           yaw: 0.42,
           pitch: 0.42,
-          dist: 46,
-          target: [-10, 22.5, -2],
-          caption: '4F 梁下4,500mm・2段制限の圧縮保管エリア（E1〜E2棟）を確認します。'
+          dist: 44,
+          target: [-5, 22.5, -2],
+          caption: '4F 梁下4,500mm・2段制限（E1〜E2ベタ置き・E3テナー、柱回避配置）を確認します。'
         }
       };
 
@@ -468,8 +464,8 @@
       // 2. アプリケーション状態
       // =========================================================================
       const state = {
-        mode: 'orbit',          // 'orbit' | 'walk' | 'tour'
-        floorFilter: 'all',     // 'all' | 1 | 2 | 3 | 4
+        mode: 'orbit',
+        floorFilter: 'all',
         stackFactor: 1.0,
         showTiers: true,
         showBeams: true,
@@ -478,23 +474,19 @@
         tourIndex: 0,
         tourPlaying: false,
         tourTimer: 0,
-        // オービットカメラ
         orbitTarget: { x: 0, y: 12, z: 0 },
         orbitYaw: 0.58,
         orbitPitch: 0.38,
-        orbitDist: 96,
-        // 目標オービット（スムーズ補間用）
+        orbitDist: 92,
         desiredTarget: { x: 0, y: 12, z: 0 },
         desiredYaw: 0.58,
         desiredPitch: 0.38,
-        desiredDist: 96,
+        desiredDist: 92,
         lerping: false,
-        // 歩行巡回カメラ（目線1.7m）
         walkFloor: 1,
         walkPos: { x: -16, y: 1.7, z: 8 },
         walkYaw: 0.4,
         walkPitch: -0.05,
-        // 入力状態
         keys: {},
         pad: { fwd: false, back: false, left: false, right: false },
         dragging: false,
@@ -532,7 +524,6 @@
         }, 2600);
       }
 
-      // キャンバスリサイズ（高DPI対応）
       let viewW = Math.max(320, window.innerWidth || 800);
       let viewH = Math.max(240, window.innerHeight || 600);
       function resizeCanvas() {
@@ -549,7 +540,6 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
-      // 角丸矩形ヘルパー（環境差による ctx.roundRect 未対応を回避）
       function drawRoundedRectPath(context, x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
         context.beginPath();
@@ -566,85 +556,54 @@
       }
 
       // =========================================================================
-      // 4. 3Dジオメトリ生成（段数：1段/平積み・2段積み・3段積み表現対応）
+      // 4. 構造化3Dジオメトリキャッシュ（6.4mスパンCAD実寸準拠）
       // =========================================================================
-      function addBox(list, cx, baseY, cz, w, h, d, colors, tiers, lines) {
-        const x0 = cx - w / 2, x1 = cx + w / 2;
-        const z0 = cz - d / 2, z1 = cz + d / 2;
-        const y0 = baseY, y1 = baseY + h;
+      let cachedKey = '';
+      let cachedScene = null;
 
-        const v = [
-          [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], // 0..3 北(-Z)
-          [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]  // 4..7 南(+Z)
-        ];
-
-        const faces = [
-          { idx: [0, 3, 2, 1], fill: colors.side || colors.top, stroke: colors.stroke },
-          { idx: [4, 5, 6, 7], fill: colors.side || colors.top, stroke: colors.stroke },
-          { idx: [0, 4, 7, 3], fill: colors.side || colors.top, stroke: colors.stroke },
-          { idx: [1, 2, 6, 5], fill: colors.side || colors.top, stroke: colors.stroke },
-          { idx: [3, 7, 6, 2], fill: colors.top, stroke: colors.stroke }
-        ];
-
-        for (const f of faces) {
-          list.push({
-            pts: f.idx.map((i) => v[i]),
-            fill: f.fill,
-            stroke: f.stroke
-          });
-        }
-
-        const stackCount = Math.max(1, Math.min(3, Number(tiers) || 1));
-        if (lines && stackCount > 1) {
-          for (let s = 1; s < stackCount; s++) {
-            const sy = y0 + (h * s) / stackCount;
-            const ring = [
-              [x0, sy, z0],
-              [x1, sy, z0],
-              [x1, sy, z1],
-              [x0, sy, z1]
-            ];
-            for (let i = 0; i < 4; i++) {
-              lines.push({
-                type: 'line',
-                a: ring[i],
-                b: ring[(i + 1) % 4],
-                stroke: 'rgba(255, 255, 255, 0.75)',
-                width: 1.35
-              });
-            }
-          }
-        }
+      function createBoxItem(cx, baseY, cz, w, h, d, colors) {
+        return {
+          x0: cx - w / 2, x1: cx + w / 2,
+          y0: baseY, y1: baseY + h,
+          z0: cz - d / 2, z1: cz + d / 2,
+          cx, cy: baseY + h / 2, cz,
+          segments: [{ cx, baseY, cz, w, h, d, colors }]
+        };
       }
 
-      // tiers: 1（平積み/1段）, 2（2段積み）, 3（3段積み）
-      // 2段・3段は段ごとに少し隙間をあけて積み上げ、下段→上段で同系色の濃淡を付与
-      function addTieredBox(list, lines, cx, baseY, cz, w, h, d, colors, tiers) {
+      function createTieredItem(cx, baseY, cz, w, h, d, colors, tiers) {
         const stackCount = Math.max(1, Math.min(3, Number(tiers) || 1));
         if (stackCount <= 1) {
-          addBox(list, cx, baseY, cz, w, h, d, colors, 1, null);
-          return;
+          return createBoxItem(cx, baseY, cz, w, h, d, colors);
         }
-
-        const gap = Math.min(0.18, h * 0.045);
+        const gap = Math.min(0.16, h * 0.045);
         const totalGap = gap * (stackCount - 1);
         const unitH = Math.max(0.35, (h - totalGap) / stackCount);
-
+        const segments = [];
         for (let s = 0; s < stackCount; s++) {
           const segBaseY = baseY + s * (unitH + gap);
-          const shadedColors = {
-            top: shadeRgba(colors.top, s, stackCount),
-            side: shadeRgba(colors.side || colors.top, s, stackCount),
-            stroke: colors.stroke
-          };
-          addBox(list, cx, segBaseY, cz, w, unitH, d, shadedColors, 1, lines);
+          segments.push({
+            cx, baseY: segBaseY, cz, w, h: unitH, d,
+            colors: {
+              top: shadeRgba(colors.top, s, stackCount),
+              side: shadeRgba(colors.side || colors.top, s, stackCount),
+              stroke: colors.stroke
+            }
+          });
         }
+        return {
+          x0: cx - w / 2, x1: cx + w / 2,
+          y0: baseY, y1: baseY + h,
+          z0: cz - d / 2, z1: cz + d / 2,
+          cx, cy: baseY + h / 2, cz,
+          segments
+        };
       }
 
-      function addRectZone(list, x0, x1, z0, z1, y, fill, stroke) {
+      function makeZone(x0, x1, z0, z1, y, fill, stroke) {
         const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
         const minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
-        list.push({
+        return {
           pts: [
             [minX, y, minZ],
             [maxX, y, minZ],
@@ -653,235 +612,644 @@
           ],
           fill,
           stroke
-        });
+        };
       }
 
-      // 各フロアの床スラブ・柱・梁下基準面・エリア・保管ブロックを生成
-      function buildFloorGeometry(spec, baseY, polys, lines, labels) {
+      function isInsideStorageZoneXZ(x0, x1, z0, z1) {
+        const xW = xPos(1) + 0.05;
+        const xE = xPos(13) - 0.35; // X13柱の左まで（X13右延長部には置かない）
+        const zN = zPos('E') + 0.05;
+        const zS = zPos('A') - 0.05;
+        if (x0 < xW || x1 > xE || z0 < zN || z1 > zS) return false;
+        const cutX = X_PITCH * 0.68;
+        const cutZ = Y_PITCH * 0.65;
+        return (x0 - xPos(1)) / cutX + (z0 - zPos('E')) / cutZ >= 1.0;
+      }
+
+      function overlaps2D(ax0, ax1, az0, az1, bx0, bx1, bz0, bz1, pad) {
+        return ax0 < bx1 + pad && ax1 > bx0 - pad && az0 < bz1 + pad && az1 > bz0 - pad;
+      }
+
+      function buildFloorData(spec, baseY, includeGrid) {
         const outlineXZ = getBuildingOutlineXZ();
         const slabThick = 0.25;
         const zoneY = baseY + 0.04;
+        const beamY = baseY + spec.beamH;
+        const ceilY = baseY + spec.ceilH;
 
-        // 1) 床スラブ上面・下面ポリゴン
-        const topPts = outlineXZ.map(([x, z]) => [x, baseY, z]);
-        const botPts = outlineXZ.map(([x, z]) => [x, baseY - slabThick, z]);
-        polys.push({
-          pts: topPts,
-          fill: 'rgba(30, 41, 59, 0.72)',
-          stroke: 'rgba(125, 211, 252, 0.55)'
-        });
-        polys.push({
-          pts: botPts,
-          fill: 'rgba(15, 23, 42, 0.65)',
-          stroke: 'rgba(71, 85, 105, 0.45)'
-        });
-
-        // 床外周側面
+        const slabSides = [];
         for (let i = 0; i < outlineXZ.length; i++) {
           const [ax, az] = outlineXZ[i];
           const [bx, bz] = outlineXZ[(i + 1) % outlineXZ.length];
-          polys.push({
+          const dx = bx - ax;
+          const dz = bz - az;
+          const len = Math.hypot(dx, dz) || 1;
+          slabSides.push({
             pts: [
               [ax, baseY - slabThick, az],
               [bx, baseY - slabThick, bz],
               [bx, baseY, bz],
               [ax, baseY, az]
             ],
-            fill: 'rgba(51, 65, 85, 0.78)',
-            stroke: 'rgba(148, 163, 184, 0.5)'
+            midX: (ax + bx) * 0.5,
+            midZ: (az + bz) * 0.5,
+            nx: dz / len,
+            nz: -dx / len,
+            fill: 'rgba(51, 65, 85, 0.82)',
+            stroke: 'rgba(148, 163, 184, 0.55)'
           });
         }
 
-        // 2) 梁下高さ基準面（オプション表示）
-        if (state.showBeams) {
-          const beamY = baseY + spec.beamH;
-          polys.push({
-            pts: outlineXZ.map(([x, z]) => [x, beamY, z]),
-            fill: 'rgba(56, 189, 248, 0.05)',
-            stroke: 'rgba(56, 189, 248, 0.28)'
-          });
+        const slabTop = {
+          pts: outlineXZ.map(([x, z]) => [x, baseY, z]),
+          fill: 'rgba(30, 41, 59, 0.86)',
+          stroke: 'rgba(125, 211, 252, 0.6)'
+        };
+        const slabBot = {
+          pts: outlineXZ.map(([x, z]) => [x, baseY - slabThick, z]),
+          fill: 'rgba(15, 23, 42, 0.88)',
+          stroke: 'rgba(71, 85, 105, 0.5)'
+        };
+        const beamPlane = state.showBeams ? {
+          pts: outlineXZ.map(([x, z]) => [x, beamY, z]),
+          fill: 'rgba(56, 189, 248, 0.06)',
+          stroke: 'rgba(56, 189, 248, 0.34)'
+        } : null;
+
+        const gridLines = [];
+        const labels = [];
+        if (includeGrid && state.showGrid) {
+          const zMin = zPos('E') - 3.2;
+          const zMax = zPos('A') + 3.2;
+          const xMin = xPos(1) - 3.2;
+          const xMax = xPos(13) + X_EXT + 2.2;
+          for (let xi = 1; xi <= 13; xi++) {
+            const x = xPos(xi);
+            gridLines.push({
+              a: [x, baseY + 0.01, zMin],
+              b: [x, baseY + 0.01, zMax],
+              stroke: 'rgba(148, 163, 184, 0.22)',
+              width: 1,
+              dash: [4, 4]
+            });
+            if (state.showLabels) {
+              labels.push({ pos: [x, baseY + 0.3, zMax + 1.4], text: 'X' + xi, small: true });
+            }
+          }
+          for (const rc of ['E', 'D', 'C', 'B', 'A']) {
+            const z = zPos(rc);
+            gridLines.push({
+              a: [xMin, baseY + 0.01, z],
+              b: [xMax, baseY + 0.01, z],
+              stroke: 'rgba(148, 163, 184, 0.22)',
+              width: 1,
+              dash: [4, 4]
+            });
+            if (state.showLabels) {
+              labels.push({ pos: [xMax + 1.8, baseY + 0.3, z], text: 'Y-' + rc, small: true });
+            }
+          }
         }
 
-        // 3) 柱（各階の床から天井下高さ spec.ceilH まで伸ばす）
-        const colW = 0.55;
-        const colD = 0.55;
-        const colH = Math.max(1.0, spec.ceilH);
+        // 柱（0.65m x 0.65m）
+        const lowerCols = [];
+        const upperCols = [];
+        const fullCols = [];
+        const colBoxes2D = [];
+        const colW = 0.65;
+        const colD = 0.65;
         const rows = ['E', 'D', 'C', 'B', 'A'];
         for (let xi = 1; xi <= 13; xi++) {
           for (let ri = 0; ri < rows.length; ri++) {
             const rc = rows[ri];
-            // 北西角斜めカット部分（X1, Y-E）は柱なし
             if (xi === 1 && rc === 'E') continue;
-            addBox(polys, xPos(xi), baseY, zPos(rc), colW, colH, colD, COL_COL, 1, null);
+            const cx = xPos(xi);
+            const cz = zPos(rc);
+            colBoxes2D.push([cx - colW / 2, cx + colW / 2, cz - colD / 2, cz + colD / 2]);
+            if (state.showBeams) {
+              lowerCols.push(createBoxItem(cx, baseY, cz, colW, spec.beamH, colD, COL_COL));
+              upperCols.push(createBoxItem(cx, beamY, cz, colW, spec.ceilH - spec.beamH, colD, COL_COL));
+            } else {
+              fullCols.push(createBoxItem(cx, baseY, cz, colW, spec.ceilH, colD, COL_COL));
+            }
           }
         }
 
-        // 4) フロア別ゾーニングと保管ブロック（1段/平置き・2段積み・3段積み）
+        // EV・階段コア
+        const coreBoxes2D = [
+          [xPos(4) + 0.35, xPos(5) - 0.35, zPos('C') + 0.35, zPos('B') - 0.35],
+          [xPos(8) + 3.20, xPos(9) - 0.35, zPos('C') + 3.70, zPos('B') - 0.35],
+          [xPos(9) + 0.35, xPos(10) - 0.35, zPos('C') + 0.35, zPos('B') - 0.35]
+        ];
+
+        const zones = [];
+        zones.push(makeZone(xPos(4) + 0.35, xPos(4) + 3.15, zPos('C') + 0.35, zPos('B') - 0.35, zoneY, 'rgba(45, 212, 191, 0.20)', 'rgba(94, 234, 212, 0.78)'));
+        zones.push(makeZone(xPos(4) + 3.25, xPos(5) - 0.35, zPos('C') + 0.35, zPos('B') - 0.35, zoneY, 'rgba(45, 212, 191, 0.14)', 'rgba(94, 234, 212, 0.65)'));
+        zones.push(makeZone(xPos(8) + 3.20, xPos(9) - 0.35, zPos('C') + 3.70, zPos('B') - 0.35, zoneY, 'rgba(45, 212, 191, 0.20)', 'rgba(94, 234, 212, 0.78)'));
+        zones.push(makeZone(xPos(9) + 0.35, xPos(9) + 3.15, zPos('C') + 0.35, zPos('B') - 0.35, zoneY, 'rgba(45, 212, 191, 0.14)', 'rgba(94, 234, 212, 0.65)'));
+        zones.push(makeZone(xPos(9) + 3.25, xPos(10) - 0.35, zPos('C') + 0.35, zPos('B') - 0.35, zoneY, 'rgba(45, 212, 191, 0.20)', 'rgba(94, 234, 212, 0.78)'));
+
+        const storageItems = [];
+        const placedBoxes2D = [];
+
+        function tryPlaceBox(cx, cz, w, h, d, colors, tiers, forbidden2D, pillarRowAxisZ) {
+          const x0 = cx - w / 2, x1 = cx + w / 2;
+          const z0 = cz - d / 2, z1 = cz + d / 2;
+          if (!isInsideStorageZoneXZ(x0, x1, z0, z1)) return false;
+
+          if (pillarRowAxisZ !== undefined && pillarRowAxisZ !== null) {
+            for (let xi = 1; xi <= 13; xi++) {
+              const colX = xPos(xi);
+              if (x0 < colX + 0.45 && x1 > colX - 0.45) return false;
+            }
+          }
+
+          for (let i = 0; i < colBoxes2D.length; i++) {
+            const c = colBoxes2D[i];
+            if (overlaps2D(x0, x1, z0, z1, c[0], c[1], c[2], c[3], 0.08)) return false;
+          }
+          for (let i = 0; i < coreBoxes2D.length; i++) {
+            const cr = coreBoxes2D[i];
+            if (overlaps2D(x0, x1, z0, z1, cr[0], cr[1], cr[2], cr[3], 0.05)) return false;
+          }
+          if (forbidden2D) {
+            for (let i = 0; i < forbidden2D.length; i++) {
+              const fb = forbidden2D[i];
+              if (overlaps2D(x0, x1, z0, z1, fb[0], fb[1], fb[2], fb[3], 0.05)) return false;
+            }
+          }
+          for (let i = 0; i < placedBoxes2D.length; i++) {
+            const pb = placedBoxes2D[i];
+            if (overlaps2D(x0, x1, z0, z1, pb[0], pb[1], pb[2], pb[3], -0.02)) return false;
+          }
+          placedBoxes2D.push([x0, x1, z0, z1]);
+          storageItems.push(createTieredItem(cx, baseY, cz, w, h, d, colors, tiers));
+          return true;
+        }
+
+        function placeNest(cx, cz, horizontal, tiers, forbidden2D, pillarRowAxisZ) {
+          const w = horizontal ? 1.6 : 1.2;
+          const d = horizontal ? 1.2 : 1.6;
+          const h = tiers === 2 ? 3.1 : 4.6;
+          return tryPlaceBox(cx, cz, w, h, d, COL_NEST, tiers, forbidden2D, pillarRowAxisZ);
+        }
+
+        function placeBeta(cx, cz, tiers, forbidden2D, pillarRowAxisZ) {
+          const h = tiers === 1 ? 1.6 : (tiers === 2 ? 3.1 : 4.6);
+          return tryPlaceBox(cx, cz, 1.4, h, 1.2, COL_BETA, tiers, forbidden2D, pillarRowAxisZ);
+        }
+
+        function placeBackToBackIsland(xs, zNorthCol, zSouthCol, tiers, forbidden2D, northHitsPillar, southHitsPillar) {
+          for (let i = 0; i < xs.length; i++) {
+            placeNest(xs[i], zNorthCol, false, tiers, forbidden2D, northHitsPillar ? zNorthCol : null);
+            placeNest(xs[i], zSouthCol, false, tiers, forbidden2D, southHitsPillar ? zSouthCol : null);
+          }
+        }
+
+        function placeWestWallColumn(tiers, includeBtoA, forbidden2D) {
+          const wx = xPos(1) + 0.85;
+          const spans = includeBtoA ? ['D', 'C', 'B'] : ['D', 'C'];
+          for (let s = 0; s < spans.length; s++) {
+            const z0 = zPos(spans[s]);
+            for (let k = 0; k < 3; k++) {
+              placeNest(wx, z0 + 1.55 + k * 1.65, false, tiers, forbidden2D, null);
+            }
+          }
+        }
+
+        function placeEastTwoColumns(spans, tiers, colsPerSpan, forbidden2D) {
+          const x12R = xPos(12) + 1.15;
+          const x13L = xPos(13) - 1.15;
+          const count = colsPerSpan || 3;
+          const step = count === 4 ? 1.63 : 1.75;
+          const start = count === 4 ? 1.25 : 1.90;
+          for (let s = 0; s < spans.length; s++) {
+            const z0 = zPos(spans[s]);
+            for (let k = 0; k < count; k++) {
+              const cz = z0 + start + k * step;
+              placeNest(x12R, cz, false, tiers, forbidden2D, null);
+              placeNest(x13L, cz, false, tiers, forbidden2D, null);
+            }
+          }
+        }
+
+        // E1棟（X2〜X5）共通座標（6.4mスパンCAD図面完全準拠）
+        const E1_LEFT_XS = [
+          xPos(2) - 1.20,
+          xPos(2),
+          xPos(2) + 1.20,
+          xPos(2) + 2.40,
+          xPos(2) + 3.60,
+          xPos(2) + 4.80
+        ];
+        // 島1・島2 右ブロック（X4跨ぎ7列：6.4mピッチにより右端X4+5.4がX5壁手前に収まる）
+        const E1_RIGHT_XS = [
+          xPos(4) - 2.40,
+          xPos(4) - 1.20,
+          xPos(4),
+          xPos(4) + 1.20,
+          xPos(4) + 2.40,
+          xPos(4) + 3.60,
+          xPos(4) + 4.80
+        ];
+        // 島3・島4 右ブロック（X4柱の左・X4-3.60起点で縦ライン揃え）
+        const E1_C_RIGHT_XS = [
+          xPos(4) - 3.60,
+          xPos(4) - 2.40,
+          xPos(4) - 1.20
+        ];
+
+        // E1棟 A〜B間 縦向きブロック4組 + EV階段下1組（CAD図面2F E1棟そのまま）
+        function placeE1BottomRow(tiers, forbidden2D) {
+          const zRow1 = zPos('B') + 2.75;
+          const zRow2 = zPos('B') + 4.40;
+          const blockCenterPairs = [
+            [xPos(1) + 3.55, xPos(1) + 4.75], // 1組目（X1-X2東寄り）
+            [xPos(2) + 1.80, xPos(2) + 3.00], // 2組目（X2-X3中央）
+            [xPos(3) - 0.10, xPos(3) + 1.10], // 3組目（X3通り芯付近）
+            [xPos(3) + 3.20, xPos(3) + 4.40]  // 4組目（X3-X4東寄り）
+          ];
+          for (let b = 0; b < blockCenterPairs.length; b++) {
+            const [cx1, cx2] = blockCenterPairs[b];
+            placeNest(cx1, zRow1, false, tiers, forbidden2D, null);
+            placeNest(cx2, zRow1, false, tiers, forbidden2D, null);
+            placeNest(cx1, zRow2, false, tiers, forbidden2D, null);
+            placeNest(cx2, zRow2, false, tiers, forbidden2D, null);
+          }
+          // 5組目（階段下：縦3個x2列 = 6個）
+          for (let k = 0; k < 3; k++) {
+            const cz = zPos('B') + 1.65 + k * 1.65;
+            placeNest(xPos(4) + 3.45, cz, false, tiers, forbidden2D, null);
+            placeNest(xPos(4) + 4.65, cz, false, tiers, forbidden2D, null);
+          }
+        }
+
+        // =====================================================================
+        // 【1F】6.4mスパン準拠：低天井1段列 / ベタ置き / 荷捌3箇所 / E3テナー
+        // =====================================================================
         if (spec.floor === 1) {
-          // 1F 西側 事務所エリア（X1〜X2付近）
-          addRectZone(polys, xPos(1) + 0.3, xPos(2) - 0.3, zPos('D') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.24)', 'rgba(251, 113, 133, 0.75)');
+          zones.push(makeZone(xPos(1) + 0.35, xPos(2) - 0.35, zPos('D') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.22)', 'rgba(251, 113, 133, 0.72)'));
+          zones.push(makeZone(xPos(2) + 0.30, xPos(3) - 0.30, zPos('E') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(59, 130, 246, 0.22)', 'rgba(96, 165, 250, 0.78)'));
+          zones.push(makeZone(xPos(3) + 0.35, xPos(4) + 3.10, zPos('B') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)'));
+          zones.push(makeZone(xPos(6) + 0.35, xPos(8) - 0.35, zPos('C') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)'));
+          zones.push(makeZone(xPos(10) + 0.35, xPos(12) - 0.35, zPos('C') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)'));
+          zones.push(makeZone(xPos(9) + 0.35, xPos(10) - 0.35, zPos('B') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.20)', 'rgba(251, 113, 133, 0.70)'));
 
-          // 1F 梁下2,800mm 低天井帯（X2〜X3付近）
-          addRectZone(polys, xPos(2) + 0.2, xPos(3) - 0.2, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(59, 130, 246, 0.26)', 'rgba(96, 165, 250, 0.8)');
+          const forb1F = [
+            [xPos(1), xPos(2), zPos('E'), zPos('A')],
+            [xPos(3) + 0.2, xPos(4) + 3.15, zPos('B') + 0.2, zPos('A') - 0.2],
+            [xPos(6) + 0.2, xPos(8) - 0.2, zPos('C') + 0.2, zPos('A') - 0.2],
+            [xPos(10) + 0.2, xPos(12) - 0.2, zPos('C') + 0.2, zPos('A') - 0.2],
+            [xPos(9) + 0.2, xPos(10) - 0.2, zPos('B') + 0.2, zPos('A') - 0.2]
+          ];
 
-          // 1F E1/E2/E3 荷捌きエリア（南側・中央帯）
-          addRectZone(polys, xPos(4) + 0.3, xPos(5) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
-          addRectZone(polys, xPos(6) + 0.3, xPos(8) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
-          addRectZone(polys, xPos(10) + 0.3, xPos(12) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
+          for (const rc of ['E', 'D', 'C', 'B']) {
+            for (let k = 0; k < 4; k++) {
+              placeBeta(xPos(2) + 1.15, zPos(rc) + 1.25 + k * 1.55, 1, forb1F, null);
+            }
+          }
+          for (let colI = 0; colI < 3; colI++) {
+            for (let rowI = 0; rowI < 5; rowI++) {
+              placeBeta(xPos(5) + 1.15 + colI * 1.48, zPos('B') + 1.05 + rowI * 1.32, 1, forb1F, null);
+              placeBeta(xPos(5) + 1.15 + colI * 1.48, zPos('C') + 1.05 + rowI * 1.32, 2, forb1F, null);
+              placeBeta(xPos(8) + 1.15 + colI * 1.48, zPos('E') + 1.05 + rowI * 1.32, 2, forb1F, null);
+            }
+          }
+          for (let colI = 2; colI < 4; colI++) {
+            for (let rowI = 0; rowI < 4; rowI++) {
+              placeBeta(xPos(4) + 0.90 + colI * 1.48, zPos('B') + 1.25 + rowI * 1.45, 2, forb1F, null);
+            }
+          }
+          for (let xi = 4; xi <= 7; xi++) {
+            for (let colI = 0; colI < 4; colI++) {
+              for (let rowI = 0; rowI < 5; rowI++) {
+                placeBeta(xPos(xi) + 1.00 + colI * 1.46, zPos('E') + 1.05 + rowI * 1.32, 3, forb1F, null);
+              }
+            }
+            const maxR = xi === 4 ? 4 : 3;
+            for (let colI = 0; colI < 4; colI++) {
+              for (let rowI = 0; rowI < maxR; rowI++) {
+                placeBeta(xPos(xi) + 1.00 + colI * 1.46, zPos('D') + 1.05 + rowI * 1.32, 3, forb1F, null);
+              }
+            }
+          }
 
-          // 1F ベタ置き・テナー保管ブロック
-          for (let xi = 5; xi <= 8; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('E') + 3.8, 5.2, 4.6, 5.2, COL_BETA, 3);
+          for (const rc of ['E', 'D']) {
+            for (let k = 0; k < 4; k++) {
+              placeNest(xPos(3) + 1.20, zPos(rc) + 1.25 + k * 1.63, false, 3, forb1F, null);
+              placeNest(xPos(4) - 1.20, zPos(rc) + 1.25 + k * 1.63, false, 3, forb1F, null);
+            }
           }
-          for (let xi = 5; xi <= 6; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('A') - 3.6, 5.0, 3.2, 4.8, COL_BETA, 2);
+          for (let k = 0; k < 3; k++) {
+            placeNest(xPos(3) + 1.20, zPos('C') + 1.25 + k * 1.63, false, 3, forb1F, null);
+            placeNest(xPos(4) - 1.20, zPos('C') + 1.25 + k * 1.63, false, 3, forb1F, null);
+            placeNest(xPos(8) + 1.30 + k * 1.65, zPos('C') + 1.15, true, 3, forb1F, null);
           }
-          for (let xi = 9; xi <= 12; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 3.0, baseY, zPos('E') + 3.7, 4.8, 4.7, 2.4, COL_NEST, 3);
+          for (const rc of ['E', 'D']) {
+            for (let k = 0; k < 4; k++) {
+              placeNest(xPos(9) + 1.20, zPos(rc) + 1.25 + k * 1.63, false, 3, forb1F, null);
+              placeNest(xPos(10) - 1.20, zPos(rc) + 1.25 + k * 1.63, false, 3, forb1F, null);
+            }
           }
+          for (let xi = 10; xi <= 11; xi++) {
+            for (let k = 0; k < 3; k++) {
+              placeNest(xPos(xi) + 1.60 + k * 1.65, zPos('E') + 0.95, true, 3, forb1F, null);
+            }
+            const xsSpan = [xPos(xi) + 0.80, xPos(xi) + 2.00, xPos(xi) + 3.20, xPos(xi) + 4.40, xPos(xi) + 5.60];
+            placeBackToBackIsland(xsSpan, zPos('D') - 2.90, zPos('D') - 1.30, 3, forb1F, false, true);
+            placeBackToBackIsland(xsSpan, zPos('D') + 1.30, zPos('D') + 2.90, 3, forb1F, true, false);
+          }
+          placeEastTwoColumns(['E', 'D', 'C', 'B'], 3, 4, forb1F);
         }
 
+        // =====================================================================
+        // 【2F】CAD図面完全一致：E1棟(A〜B間5ブロック・島1〜4) / E2作業 / E3ラック+南テナー
+        // =====================================================================
         if (spec.floor === 2) {
-          // 2F E2棟 中央 作業エリア（X5〜X9、E〜A）
-          addRectZone(polys, xPos(5) + 0.3, xPos(9) - 0.3, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.72)');
+          zones.push(makeZone(xPos(5) + 0.30, xPos(9) - 0.30, zPos('E') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.72)'));
+          const forb2F = [[xPos(5) + 0.1, xPos(9) - 0.1, zPos('E') + 0.1, zPos('A') - 0.1]];
 
-          // 2F E1棟 テナー保管（3段積み）
+          // 1) X1西壁縦1列
+          placeWestWallColumn(3, true, forb2F);
+
+          // 2) E通り下横向き単列（6.4mスパン中央：X2-3, X3-4, X4-5 各3個）
           for (let xi = 2; xi <= 4; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.8, 4.6, 4.4, 2.4, COL_NEST, 3);
-            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('D') + 3.4, 4.6, 4.4, 2.4, COL_NEST, 3);
-            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('C') + 3.2, 4.6, 4.4, 2.4, COL_NEST, 3);
-            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('B') + 3.7, 3.8, 4.4, 2.6, COL_NEST, 3);
+            for (let k = 0; k < 3; k++) {
+              placeNest(xPos(xi) + 1.60 + k * 1.62, zPos('E') + 0.95, true, 3, forb2F, null);
+            }
           }
 
-          // 2F E3棟 北側 軽量ラック群（X9〜X13、E〜C、1段/平置き相当）
-          for (let r = 0; r < 11; r++) {
-            const rx = xPos(9) + 1.6 + r * 2.45;
-            addTieredBox(polys, lines, rx, baseY, zPos('E') + 3.6, 0.95, 2.1, 5.6, COL_RACK, 1);
-            addTieredBox(polys, lines, rx, baseY, zPos('D') + 3.6, 0.95, 2.1, 5.6, COL_RACK, 1);
+          // 3) 島1（D北・南列歯抜け）＆ 島2（D南・北列歯抜け）
+          placeBackToBackIsland(E1_LEFT_XS, zPos('D') - 2.90, zPos('D') - 1.30, 3, forb2F, false, true);
+          placeBackToBackIsland(E1_RIGHT_XS, zPos('D') - 2.90, zPos('D') - 1.30, 3, forb2F, false, true);
+
+          placeBackToBackIsland(E1_LEFT_XS, zPos('D') + 1.30, zPos('D') + 2.90, 3, forb2F, true, false);
+          placeBackToBackIsland(E1_RIGHT_XS, zPos('D') + 1.30, zPos('D') + 2.90, 3, forb2F, true, false);
+
+          // 4) 島3（C南）：左ブロック(上4・下6) ＋ 右ブロック(X4左：上2・下3)
+          placeBackToBackIsland(E1_LEFT_XS.slice(0, 5), zPos('C') + 1.30, zPos('C') + 2.90, 3, forb2F, true, false);
+          placeNest(E1_LEFT_XS[5], zPos('C') + 2.90, false, 3, forb2F, null);
+
+          placeNest(E1_C_RIGHT_XS[0], zPos('C') + 1.30, false, 3, forb2F, null);
+          placeNest(E1_C_RIGHT_XS[1], zPos('C') + 1.30, false, 3, forb2F, null);
+          placeNest(E1_C_RIGHT_XS[0], zPos('C') + 2.90, false, 3, forb2F, null);
+          placeNest(E1_C_RIGHT_XS[1], zPos('C') + 2.90, false, 3, forb2F, null);
+          placeNest(E1_C_RIGHT_XS[2], zPos('C') + 2.90, false, 3, forb2F, null);
+
+          // 5) 島4（B通り付近）：左ブロック(上6・下5) ＋ 右ブロック(X4左：上2・下2)
+          placeBackToBackIsland(E1_LEFT_XS, zPos('B') - 1.60, zPos('B'), 3, forb2F, false, true);
+          placeBackToBackIsland(E1_C_RIGHT_XS.slice(0, 2), zPos('B') - 1.60, zPos('B'), 3, forb2F, false, true);
+
+          // 6) A〜B間（縦向き2x2が4組 ＋ 階段下2x3が1組）
+          placeE1BottomRow(3, forb2F);
+
+          // 7) E3棟北側 軽量ラック（6.4mスパン x 4 = 23列 x 2ブロック = 46列）
+          const rackXs = [];
+          for (let xi = 9; xi <= 11; xi++) {
+            rackXs.push(
+              xPos(xi) + 0.65,
+              xPos(xi) + 1.85, xPos(xi) + 2.35,
+              xPos(xi) + 3.55, xPos(xi) + 4.05,
+              xPos(xi) + 5.25
+            );
+          }
+          rackXs.push(
+            xPos(12) + 0.65,
+            xPos(12) + 1.85, xPos(12) + 2.35,
+            xPos(12) + 3.55, xPos(12) + 4.05
+          );
+          let colIdx = 0;
+          for (let rxIdx = 0; rxIdx < rackXs.length; rxIdx++) {
+            const rx = rackXs[rxIdx];
+            for (const rc of ['E', 'D']) {
+              const n1515 = colIdx < 36 ? 3 : 2;
+              let curZ = zPos(rc) + 0.70;
+              for (let t = 0; t < n1515; t++) {
+                tryPlaceBox(rx, curZ + 1.515 / 2, 0.45, 2.1, 1.515, COL_RACK, 1, forb2F, null);
+                curZ += 1.515;
+              }
+              tryPlaceBox(rx, curZ + 1.20 / 2, 0.45, 2.1, 1.20, COL_RACK, 1, forb2F, null);
+              colIdx++;
+            }
           }
 
-          // 2F E3棟 南側 テナー保管（X10〜X13、C〜A、3段積み）
-          for (let xi = 10; xi <= 12; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('C') + 2.4, 4.8, 4.4, 2.2, COL_NEST, 3);
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 4.4, 4.4, 2.6, COL_NEST, 3);
+          // 8) E3棟南側 テナー
+          placeNest(xPos(9) + 2.00, zPos('B') + 3.50, false, 3, forb2F, null);
+          placeNest(xPos(9) + 3.20, zPos('B') + 3.50, false, 3, forb2F, null);
+          for (let xi = 10; xi <= 11; xi++) {
+            const xsTop = [xPos(xi) + 1.00, xPos(xi) + 2.20, xPos(xi) + 3.80, xPos(xi) + 5.00];
+            placeBackToBackIsland(xsTop, zPos('C') + 1.30, zPos('C') + 2.90, 3, forb2F, true, false);
+            placeBackToBackIsland(xsTop, zPos('B') - 1.60, zPos('B'), 3, forb2F, false, true);
+            // B-A 縦向き2x2ブロック2組/スパン
+            placeNest(xPos(xi) + 1.40, zPos('B') + 2.75, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 2.60, zPos('B') + 2.75, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 1.40, zPos('B') + 4.40, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 2.60, zPos('B') + 4.40, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 4.20, zPos('B') + 2.75, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 5.40, zPos('B') + 2.75, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 4.20, zPos('B') + 4.40, false, 3, forb2F, null);
+            placeNest(xPos(xi) + 5.40, zPos('B') + 4.40, false, 3, forb2F, null);
           }
+          placeEastTwoColumns(['C', 'B'], 3, 3, forb2F);
         }
 
+        // =====================================================================
+        // 【3F】全棟テナー（6.4mスパン・E1型展開・A〜B縦ブロック・柱歯抜け回避）
+        // =====================================================================
         if (spec.floor === 3) {
-          // 3F 全棟 テナー保管主体（3段積み、通路確保）
-          for (let xi = 2; xi <= 12; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 4.4, 2.4, COL_NEST, 3);
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 4.4, 2.4, COL_NEST, 3);
-            // EV/階段コア（xi=4, 9）を回避
-            if (xi !== 4 && xi !== 9) {
-              addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 4.4, 2.4, COL_NEST, 3);
+          placeWestWallColumn(3, true, null);
+
+          for (let xi = 2; xi <= 11; xi++) {
+            for (let k = 0; k < 3; k++) {
+              placeNest(xPos(xi) + 1.60 + k * 1.62, zPos('E') + 0.95, true, 3, null, null);
             }
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.0, 4.4, 2.8, COL_NEST, 3);
           }
+
+          // E1棟（2F E1棟と同一配置）
+          placeBackToBackIsland(E1_LEFT_XS, zPos('D') - 2.90, zPos('D') - 1.30, 3, null, false, true);
+          placeBackToBackIsland(E1_RIGHT_XS, zPos('D') - 2.90, zPos('D') - 1.30, 3, null, false, true);
+
+          placeBackToBackIsland(E1_LEFT_XS, zPos('D') + 1.30, zPos('D') + 2.90, 3, null, true, false);
+          placeBackToBackIsland(E1_RIGHT_XS, zPos('D') + 1.30, zPos('D') + 2.90, 3, null, true, false);
+
+          placeBackToBackIsland(E1_LEFT_XS.slice(0, 5), zPos('C') + 1.30, zPos('C') + 2.90, 3, null, true, false);
+          placeNest(E1_LEFT_XS[5], zPos('C') + 2.90, false, 3, null, null);
+          placeNest(E1_C_RIGHT_XS[0], zPos('C') + 1.30, false, 3, null, null);
+          placeNest(E1_C_RIGHT_XS[1], zPos('C') + 1.30, false, 3, null, null);
+          placeNest(E1_C_RIGHT_XS[0], zPos('C') + 2.90, false, 3, null, null);
+          placeNest(E1_C_RIGHT_XS[1], zPos('C') + 2.90, false, 3, null, null);
+          placeNest(E1_C_RIGHT_XS[2], zPos('C') + 2.90, false, 3, null, null);
+
+          placeBackToBackIsland(E1_LEFT_XS, zPos('B') - 1.60, zPos('B'), 3, null, false, true);
+          placeBackToBackIsland(E1_C_RIGHT_XS.slice(0, 2), zPos('B') - 1.60, zPos('B'), 3, null, false, true);
+
+          placeE1BottomRow(3, null);
+
+          // E2・E3棟（X5〜X12）
+          for (let xi = 5; xi <= 11; xi++) {
+            const xsSpan = [xPos(xi) + 0.80, xPos(xi) + 2.00, xPos(xi) + 3.20, xPos(xi) + 4.40, xPos(xi) + 5.60];
+            placeBackToBackIsland(xsSpan, zPos('D') - 2.90, zPos('D') - 1.30, 3, null, false, true);
+            placeBackToBackIsland(xsSpan, zPos('D') + 1.30, zPos('D') + 2.90, 3, null, true, false);
+
+            if (xi !== 8 && xi !== 9) {
+              placeBackToBackIsland(xsSpan, zPos('C') + 1.30, zPos('C') + 2.90, 3, null, true, false);
+              placeBackToBackIsland(xsSpan, zPos('B') - 1.60, zPos('B'), 3, null, false, true);
+            }
+            // B-A 縦向き背中合わせブロック
+            for (let k = 0; k < 2; k++) {
+              const cz = zPos('B') + 2.75 + k * 1.65;
+              placeNest(xPos(xi) + 1.30, cz, false, 3, null, null);
+              placeNest(xPos(xi) + 2.50, cz, false, 3, null, null);
+              placeNest(xPos(xi) + 4.10, cz, false, 3, null, null);
+              placeNest(xPos(xi) + 5.30, cz, false, 3, null, null);
+            }
+          }
+
+          placeEastTwoColumns(['E', 'D', 'C', 'B'], 3, 3, null);
         }
 
+        // =====================================================================
+        // 【4F】E1〜E2 ベタ置き(2段) / E3 テナー(2段・6.4mスパン準拠)
+        // =====================================================================
         if (spec.floor === 4) {
-          // 4F E1〜E2棟 圧縮保管エリア（2段積み制限、梁下4,500mm遵守）
-          addRectZone(polys, xPos(1) + 0.4, xPos(9) - 0.3, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(245, 158, 11, 0.16)', 'rgba(251, 191, 36, 0.75)');
+          zones.push(makeZone(xPos(1) + 0.35, xPos(9) - 0.30, zPos('E') + 0.35, zPos('A') - 0.35, zoneY, 'rgba(245, 158, 11, 0.14)', 'rgba(251, 191, 36, 0.72)'));
 
-          for (let xi = 2; xi <= 8; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('E') + 3.8, 5.4, 3.2, 5.4, COL_BETA, 2);
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('D') + 2.2, 5.4, 3.2, 2.6, COL_BETA, 2);
-            if (xi !== 4 && xi !== 8) {
-              addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('C') + 3.5, 5.0, 3.2, 4.6, COL_BETA, 2);
+          for (let colI = 1; colI <= 3; colI++) {
+            for (const rc of ['E', 'D', 'C', 'B']) {
+              for (let rowI = 0; rowI < 5; rowI++) {
+                placeBeta(xPos(1) + 1.00 + colI * 1.46, zPos(rc) + 1.05 + rowI * 1.32, 2, null, null);
+              }
             }
-            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 5.0, 3.2, 5.0, COL_BETA, 2);
+          }
+          for (let xi = 2; xi <= 7; xi++) {
+            for (const rc of ['E', 'D', 'B']) {
+              for (let colI = 0; colI < 4; colI++) {
+                for (let rowI = 0; rowI < 5; rowI++) {
+                  placeBeta(xPos(xi) + 1.00 + colI * 1.46, zPos(rc) + 1.05 + rowI * 1.32, 2, null, null);
+                }
+              }
+            }
+            if (xi !== 4) {
+              for (let colI = 0; colI < 4; colI++) {
+                for (let rowI = 0; rowI < 3; rowI++) {
+                  placeBeta(xPos(xi) + 1.00 + colI * 1.46, zPos('C') + 1.05 + rowI * 1.32, 2, null, null);
+                }
+              }
+            }
+          }
+          for (let colI = 0; colI < 3; colI++) {
+            for (let rowI = 0; rowI < 5; rowI++) {
+              placeBeta(xPos(8) + 1.00 + colI * 1.46, zPos('E') + 1.05 + rowI * 1.32, 2, null, null);
+            }
+          }
+          for (let colI = 0; colI < 2; colI++) {
+            for (let rowI = 0; rowI < 5; rowI++) {
+              placeBeta(xPos(8) + 1.00 + colI * 1.46, zPos('D') + 1.05 + rowI * 1.32, 2, null, null);
+              placeBeta(xPos(8) + 1.00 + colI * 1.46, zPos('B') + 1.05 + rowI * 1.32, 2, null, null);
+            }
           }
 
-          // 4F E3棟 テナー保管（2段積み制限）
-          for (let xi = 10; xi <= 12; xi++) {
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 3.1, 2.4, COL_NEST, 2);
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 3.1, 2.4, COL_NEST, 2);
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 3.1, 2.4, COL_NEST, 2);
-            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.2, 3.1, 2.6, COL_NEST, 2);
+          // E3棟 テナー（2段制限）
+          for (let xi = 9; xi <= 11; xi++) {
+            for (let k = 0; k < 3; k++) {
+              placeNest(xPos(xi) + 1.60 + k * 1.62, zPos('E') + 0.95, true, 2, null, null);
+            }
+            const xsSpan = [xPos(xi) + 0.80, xPos(xi) + 2.00, xPos(xi) + 3.20, xPos(xi) + 4.40, xPos(xi) + 5.60];
+            placeBackToBackIsland(xsSpan, zPos('D') - 2.90, zPos('D') - 1.30, 2, null, false, true);
+            placeBackToBackIsland(xsSpan, zPos('D') + 1.30, zPos('D') + 2.90, 2, null, true, false);
+            if (xi !== 9) {
+              placeBackToBackIsland(xsSpan, zPos('C') + 1.30, zPos('C') + 2.90, 2, null, true, false);
+              placeBackToBackIsland(xsSpan, zPos('B') - 1.60, zPos('B'), 2, null, false, true);
+            }
+            for (let k = 0; k < 2; k++) {
+              const cz = zPos('B') + 2.75 + k * 1.65;
+              placeNest(xPos(xi) + 1.30, cz, false, 2, null, null);
+              placeNest(xPos(xi) + 2.50, cz, false, 2, null, null);
+              placeNest(xPos(xi) + 4.10, cz, false, 2, null, null);
+              placeNest(xPos(xi) + 5.30, cz, false, 2, null, null);
+            }
           }
+          placeEastTwoColumns(['E', 'D', 'C', 'B'], 2, 3, null);
         }
 
-        // 段数バッジラベル（[1段/平] / [2段] / [3段]）
+        // 5) ラベル
         if (state.showTiers && state.showLabels) {
           if (spec.floor === 1) {
-            labels.push({ pos: [xPos(6), baseY + 5.1, zPos('E') + 3.8], text: '[3段]', tier: true, accent: '#fbbf24' });
-            labels.push({ pos: [xPos(5.5), baseY + 3.7, zPos('A') - 3.6], text: '[2段]', tier: true, accent: '#fbbf24' });
-            labels.push({ pos: [xPos(10.5), baseY + 5.2, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(2) + 1.2, baseY + 2.1, zPos('C')], text: '[1段/低天井]', tier: true, accent: '#60a5fa' });
+            labels.push({ pos: [xPos(6), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(5.5), baseY + 3.6, zPos('C') + 3.5], text: '[2段]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(5.5), baseY + 2.1, zPos('B') + 3.5], text: '[1段]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(11), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
           } else if (spec.floor === 2) {
-            labels.push({ pos: [xPos(3), baseY + 4.9, zPos('E') + 3.8], text: '[3段]', tier: true, accent: '#38bdf8' });
-            labels.push({ pos: [xPos(7), baseY + 1.2, zPos('C')], text: '[平置き/1段]', tier: true, accent: '#fb7185' });
-            labels.push({ pos: [xPos(11), baseY + 2.6, zPos('E') + 3.6], text: '[1段/ラック]', tier: true, accent: '#e879f9' });
-            labels.push({ pos: [xPos(11.5), baseY + 4.9, zPos('B') + 3.8], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(3), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(7), baseY + 1.0, zPos('C')], text: '[作業エリア]', tier: true, accent: '#fb7185' });
+            labels.push({ pos: [xPos(11), baseY + 2.6, zPos('E') + 3.5], text: '[1段/ラック]', tier: true, accent: '#e879f9' });
+            labels.push({ pos: [xPos(11), baseY + 5.1, zPos('B') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
           } else if (spec.floor === 3) {
-            labels.push({ pos: [xPos(3), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
-            labels.push({ pos: [xPos(7), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
-            labels.push({ pos: [xPos(11), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(3), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(7), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(11), baseY + 5.1, zPos('E') + 3.5], text: '[3段]', tier: true, accent: '#38bdf8' });
           } else if (spec.floor === 4) {
-            labels.push({ pos: [xPos(5), baseY + 3.7, zPos('E') + 3.8], text: '[2段制限]', tier: true, accent: '#fbbf24' });
-            labels.push({ pos: [xPos(11), baseY + 3.6, zPos('E') + 3.7], text: '[2段制限]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(5), baseY + 3.6, zPos('E') + 3.5], text: '[2段制限]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(11), baseY + 3.6, zPos('E') + 3.5], text: '[2段制限]', tier: true, accent: '#38bdf8' });
           }
         }
 
-        // フロア看板・棟ラベル
         if (state.showLabels) {
           labels.push({
             pos: [xPos(1) - 3.5, baseY + 1.8, zPos('C')],
             text: spec.label,
             accent: '#38bdf8'
           });
-          // 最上表示層または単層表示時に棟名ラベルを表示
-          const showWingLabels =
-            state.floorFilter !== 'all' || spec.floor === 4;
+          const showWingLabels = state.floorFilter !== 'all' || spec.floor === 4;
           if (showWingLabels) {
-            labels.push({ pos: [xPos(3), baseY + spec.beamH + 0.8, zPos('E') - 2.2], text: 'E1棟', accent: '#93c5fd' });
-            labels.push({ pos: [xPos(7), baseY + spec.beamH + 0.8, zPos('E') - 2.2], text: 'E2棟', accent: '#93c5fd' });
-            labels.push({ pos: [xPos(11), baseY + spec.beamH + 0.8, zPos('E') - 2.2], text: 'E3棟', accent: '#93c5fd' });
+            labels.push({ pos: [xPos(3), beamY + 0.8, zPos('E') - 2.2], text: 'E1棟', accent: '#93c5fd' });
+            labels.push({ pos: [xPos(7), beamY + 0.8, zPos('E') - 2.2], text: 'E2棟', accent: '#93c5fd' });
+            labels.push({ pos: [xPos(11), beamY + 0.8, zPos('E') - 2.2], text: 'E3棟', accent: '#93c5fd' });
+          }
+          if (state.floorFilter !== 'all') {
+            labels.push({ pos: [xPos(4) + 3.2, baseY + 1.0, zPos('C') + 3.7], text: 'EV/階段', small: true, accent: '#2dd4bf' });
+            labels.push({ pos: [xPos(9) + 3.2, baseY + 1.0, zPos('C') + 3.7], text: '階段/EV', small: true, accent: '#2dd4bf' });
           }
         }
+
+        return {
+          floor: spec.floor,
+          baseY,
+          beamY,
+          ceilY,
+          slabSides,
+          slabTop,
+          slabBot,
+          beamPlane,
+          zones,
+          gridLines,
+          lowerItems: state.showBeams ? lowerCols.concat(storageItems) : fullCols.concat(storageItems),
+          upperItems: state.showBeams ? upperCols : [],
+          labels
+        };
       }
 
-      // 通り芯グリッド（基準フロアの高さに配置）
-      function buildGrid(baseY, lines, labels) {
-        if (!state.showGrid) return;
-        const zMin = zPos('E') - 3.2;
-        const zMax = zPos('A') + 3.2;
-        const xMin = xPos(1) - 3.2;
-        const xMax = xPos(13) + X_EXT + 2.2;
+      function getSceneData() {
+        const key = `${state.floorFilter}|${state.stackFactor}|${state.showBeams}|${state.showGrid}|${state.showTiers}|${state.showLabels}`;
+        if (cachedKey === key && cachedScene) return cachedScene;
 
-        for (let xi = 1; xi <= 13; xi++) {
-          const x = xPos(xi);
-          lines.push({
-            type: 'line',
-            a: [x, baseY, zMin],
-            b: [x, baseY, zMax],
-            stroke: 'rgba(148, 163, 184, 0.22)',
-            width: 1,
-            dash: [4, 4]
-          });
-          if (state.showLabels) {
-            labels.push({ pos: [x, baseY + 0.3, zMax + 1.4], text: 'X' + xi, small: true });
-          }
-        }
+        const floorsToDraw =
+          state.floorFilter === 'all'
+            ? FLOOR_SPECS
+            : FLOOR_SPECS.filter((f) => f.floor === state.floorFilter);
+        const gridFloor = state.floorFilter === 'all' ? 1 : state.floorFilter;
 
-        for (const rc of ['E', 'D', 'C', 'B', 'A']) {
-          const z = zPos(rc);
-          lines.push({
-            type: 'line',
-            a: [xMin, baseY, z],
-            b: [xMax, baseY, z],
-            stroke: 'rgba(148, 163, 184, 0.22)',
-            width: 1,
-            dash: [4, 4]
-          });
-          if (state.showLabels) {
-            labels.push({ pos: [xMax + 1.8, baseY + 0.3, z], text: 'Y-' + rc, small: true });
-          }
-        }
+        const floors = floorsToDraw.map((spec) =>
+          buildFloorData(spec, getFloorY(spec.floor), spec.floor === gridFloor)
+        );
+        cachedKey = key;
+        cachedScene = { floors };
+        return cachedScene;
       }
 
       // =========================================================================
-      // 5. カメラ基底ベクトル・3D→2D投影（+Y が確実に画面上向きになる右手系）
+      // 5. カメラ基底ベクトル・3D→2D投影・高速Sweep-and-Pruneトポロジカルソート
       // =========================================================================
       function getCameraBasis() {
         let eyeX, eyeY, eyeZ, targetX, targetY, targetZ;
@@ -904,22 +1272,18 @@
           eyeZ = targetZ + Math.cos(state.orbitYaw) * cp * state.orbitDist;
         }
 
-        // 前方ベクトル f = normalize(target - eye)
         let fx = targetX - eyeX;
         let fy = targetY - eyeY;
         let fz = targetZ - eyeZ;
         const fLen = Math.hypot(fx, fy, fz) || 1;
         fx /= fLen; fy /= fLen; fz /= fLen;
 
-        // 右ベクトル r = normalize(f × worldUp), worldUp = (0, 1, 0)
-        // f × (0, 1, 0) = (-fz, 0, fx)
         let rx = -fz;
         let ry = 0;
         let rz = fx;
         const rLen = Math.hypot(rx, ry, rz) || 1;
         rx /= rLen; ry /= rLen; rz /= rLen;
 
-        // 上ベクトル u = r × f（常に +Y 側を向く）
         const ux = ry * fz - rz * fy;
         const uy = rz * fx - rx * fz;
         const uz = rx * fy - ry * fx;
@@ -933,13 +1297,12 @@
         const dy = pt[1] - cam.eyeY;
         const dz = pt[2] - cam.eyeZ;
         return [
-          dx * cam.rx + dy * cam.ry + dz * cam.rz, // cx (右が+)
-          dx * cam.ux + dy * cam.uy + dz * cam.uz, // cy (上が+)
-          dx * cam.fx + dy * cam.fy + dz * cam.fz  // cz (前方が+)
+          dx * cam.rx + dy * cam.ry + dz * cam.rz,
+          dx * cam.ux + dy * cam.uy + dz * cam.uz,
+          dx * cam.fx + dy * cam.fy + dz * cam.fz
         ];
       }
 
-      // ニアクリップ面 (cz >= NEAR_CLIP) でポリゴンをクリッピング
       function clipPolygonNear(camPts) {
         const out = [];
         const n = camPts.length;
@@ -963,46 +1326,237 @@
 
       function projectCamPt(cp, focal, cx0, cy0) {
         const inv = focal / cp[2];
-        // cy が正（+Y上方向）のとき画面Yは小さく（上へ）なる
         return [cx0 + cp[0] * inv, cy0 - cp[1] * inv];
       }
 
-      // =========================================================================
-      // 6. レンダリングループ
-      // =========================================================================
-      function renderScene() {
-        if (!canvas || !ctx) return;
-        // 背景グラデーション
-        const grad = ctx.createLinearGradient(0, 0, 0, viewH);
-        grad.addColorStop(0, '#090f1d');
-        grad.addColorStop(1, '#111c33');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, viewW, viewH);
+      function drawPolygon3D(pts, fill, stroke, cam, focal, cx0, cy0, lineWidth) {
+        const camPts = pts.map((pt) => toCamSpace(pt, cam));
+        const clipped = clipPolygonNear(camPts);
+        if (clipped.length < 3) return;
 
-        const cam = getCameraBasis();
-        const focal = Math.min(viewW, viewH) * 0.92;
-        const cx0 = viewW * 0.5;
-        const cy0 = viewH * 0.52;
+        ctx.beginPath();
+        const p0 = projectCamPt(clipped[0], focal, cx0, cy0);
+        ctx.moveTo(p0[0], p0[1]);
+        for (let i = 1; i < clipped.length; i++) {
+          const pi = projectCamPt(clipped[i], focal, cx0, cy0);
+          ctx.lineTo(pi[0], pi[1]);
+        }
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth || 0.75;
+          ctx.stroke();
+        }
+      }
 
-        const polys = [];
-        const lines = [];
-        const labels = [];
+      function drawSolidBox(seg, cam, focal, cx0, cy0) {
+        const x0 = seg.cx - seg.w / 2, x1 = seg.cx + seg.w / 2;
+        const y0 = seg.baseY, y1 = seg.baseY + seg.h;
+        const z0 = seg.cz - seg.d / 2, z1 = seg.cz + seg.d / 2;
+        const sideFill = seg.colors.side || seg.colors.top;
+        const topFill = seg.colors.top;
+        const stroke = seg.colors.stroke;
 
-        const floorsToDraw =
-          state.floorFilter === 'all'
-            ? FLOOR_SPECS
-            : FLOOR_SPECS.filter((f) => f.floor === state.floorFilter);
-
-        const gridBaseY =
-          state.floorFilter === 'all' ? 0 : getFloorY(state.floorFilter);
-        buildGrid(gridBaseY, lines, labels);
-
-        for (const spec of floorsToDraw) {
-          buildFloorGeometry(spec, getFloorY(spec.floor), polys, lines, labels);
+        if (cam.eyeZ < z0) {
+          drawPolygon3D([[x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]], sideFill, stroke, cam, focal, cx0, cy0);
+        } else if (cam.eyeZ > z1) {
+          drawPolygon3D([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], sideFill, stroke, cam, focal, cx0, cy0);
         }
 
-        // 1) 補助線（通り芯・梁下基準線）を先に描画
-        for (const ln of lines) {
+        if (cam.eyeX < x0) {
+          drawPolygon3D([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], sideFill, stroke, cam, focal, cx0, cy0);
+        } else if (cam.eyeX > x1) {
+          drawPolygon3D([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], sideFill, stroke, cam, focal, cx0, cy0);
+        }
+
+        if (cam.eyeY < y0) {
+          drawPolygon3D([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], sideFill, stroke, cam, focal, cx0, cy0);
+        } else if (cam.eyeY > y1) {
+          drawPolygon3D([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], topFill, stroke, cam, focal, cx0, cy0);
+        }
+      }
+
+      function getBoxScreenRect(item, cam, viewMinX, viewMaxX, viewMinY, viewMaxY) {
+        let maxCz = -1e9;
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+        const xs = [item.x0, item.x1];
+        const ys = [item.y0, item.y1];
+        const zs = [item.z0, item.z1];
+        for (let ix = 0; ix < 2; ix++) {
+          for (let iy = 0; iy < 2; iy++) {
+            for (let iz = 0; iz < 2; iz++) {
+              const dx = xs[ix] - cam.eyeX;
+              const dy = ys[iy] - cam.eyeY;
+              const dz = zs[iz] - cam.eyeZ;
+              const cx = dx * cam.rx + dy * cam.ry + dz * cam.rz;
+              const cy = dx * cam.ux + dy * cam.uy + dz * cam.uz;
+              const cz = dx * cam.fx + dy * cam.fy + dz * cam.fz;
+              if (cz > maxCz) maxCz = cz;
+              const czSafe = cz > NEAR_CLIP ? cz : NEAR_CLIP;
+              const px = cx / czSafe;
+              const py = cy / czSafe;
+              if (px < minX) minX = px;
+              if (px > maxX) maxX = px;
+              if (py < minY) minY = py;
+              if (py > maxY) maxY = py;
+            }
+          }
+        }
+        if (maxCz <= NEAR_CLIP) return null;
+        if (maxX < viewMinX || minX > viewMaxX || maxY < viewMinY || minY > viewMaxY) return null;
+        return [minX, maxX, minY, maxY];
+      }
+
+      function getAABBOrder(a, b, ex, ey, ez) {
+        const eps = 1e-5;
+        if (a.x1 <= b.x0 + eps) {
+          if (ex >= b.x0 - eps) return -1;
+          if (ex <= a.x1 + eps) return 1;
+        } else if (b.x1 <= a.x0 + eps) {
+          if (ex >= a.x0 - eps) return 1;
+          if (ex <= b.x1 + eps) return -1;
+        }
+
+        if (a.y1 <= b.y0 + eps) {
+          if (ey >= b.y0 - eps) return -1;
+          if (ey <= a.y1 + eps) return 1;
+        } else if (b.y1 <= a.y0 + eps) {
+          if (ey >= a.y0 - eps) return 1;
+          if (ey <= b.y1 + eps) return -1;
+        }
+
+        if (a.z1 <= b.z0 + eps) {
+          if (ez >= b.z0 - eps) return -1;
+          if (ez <= a.z1 + eps) return 1;
+        } else if (b.z1 <= a.z0 + eps) {
+          if (ez >= a.z0 - eps) return 1;
+          if (ez <= b.z1 + eps) return -1;
+        }
+        return 0;
+      }
+
+      function distSqToAABB(item, ex, ey, ez) {
+        const dx = ex < item.x0 ? item.x0 - ex : (ex > item.x1 ? ex - item.x1 : 0);
+        const dy = ey < item.y0 ? item.y0 - ey : (ey > item.y1 ? ey - item.y1 : 0);
+        const dz = ez < item.z0 ? item.z0 - ez : (ez > item.z1 ? ez - item.z1 : 0);
+        return dx * dx + dy * dy + dz * dz;
+      }
+
+      function drawSortedAABBItems(items, cam, focal, cx0, cy0) {
+        if (!items || items.length === 0) return;
+
+        const viewMinX = -cx0 / focal - 0.05;
+        const viewMaxX = (viewW - cx0) / focal + 0.05;
+        const viewMinY = -(viewH - cy0) / focal - 0.05;
+        const viewMaxY = cy0 / focal + 0.05;
+
+        const visible = [];
+        for (let i = 0; i < items.length; i++) {
+          const rect = getBoxScreenRect(items[i], cam, viewMinX, viewMaxX, viewMinY, viewMaxY);
+          if (!rect) continue;
+          const distSq = distSqToAABB(items[i], cam.eyeX, cam.eyeY, cam.eyeZ);
+          visible.push({ item: items[i], rect, distSq });
+        }
+        const n = visible.length;
+        if (n === 0) return;
+
+        visible.sort((a, b) => a.rect[0] - b.rect[0]);
+
+        const adj = Array.from({ length: n }, () => []);
+        const indeg = new Int32Array(n);
+
+        for (let i = 0; i < n; i++) {
+          const ri = visible[i].rect;
+          const ai = visible[i].item;
+          const riMaxX = ri[1];
+          for (let j = i + 1; j < n; j++) {
+            const rj = visible[j].rect;
+            if (rj[0] > riMaxX) break;
+            if (ri[3] < rj[2] || rj[3] < ri[2]) continue;
+            const rel = getAABBOrder(ai, visible[j].item, cam.eyeX, cam.eyeY, cam.eyeZ);
+            if (rel === -1) {
+              adj[i].push(j);
+              indeg[j]++;
+            } else if (rel === 1) {
+              adj[j].push(i);
+              indeg[i]++;
+            }
+          }
+        }
+
+        const distOrder = new Int32Array(n);
+        for (let i = 0; i < n; i++) distOrder[i] = i;
+        distOrder.sort((a, b) => visible[b].distSq - visible[a].distSq);
+
+        const done = new Uint8Array(n);
+        const queue = [];
+        for (let k = 0; k < n; k++) {
+          const idx = distOrder[k];
+          if (indeg[idx] === 0) queue.push(idx);
+        }
+
+        let remaining = n;
+        let qHead = 0;
+        let distCursor = 0;
+        const ordered = [];
+
+        while (remaining > 0) {
+          if (qHead < queue.length) {
+            const u = queue[qHead++];
+            if (done[u]) continue;
+            done[u] = 1;
+            remaining--;
+            ordered.push(visible[u].item);
+            const nexts = adj[u];
+            for (let k = 0; k < nexts.length; k++) {
+              const v = nexts[k];
+              if (!done[v] && --indeg[v] === 0) {
+                queue.push(v);
+              }
+            }
+          } else {
+            while (distCursor < n && done[distOrder[distCursor]]) distCursor++;
+            if (distCursor >= n) break;
+            const pick = distOrder[distCursor++];
+            done[pick] = 1;
+            remaining--;
+            ordered.push(visible[pick].item);
+            const nexts = adj[pick];
+            for (let k = 0; k < nexts.length; k++) {
+              const v = nexts[k];
+              if (!done[v] && --indeg[v] === 0) {
+                queue.push(v);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < ordered.length; i++) {
+          const item = ordered[i];
+          const segs = item.segments;
+          if (segs.length === 1) {
+            drawSolidBox(segs[0], cam, focal, cx0, cy0);
+          } else {
+            const segOrder = segs.map((s, idx) => ({
+              s,
+              dy: Math.abs(cam.eyeY - (s.baseY + s.h * 0.5)),
+              idx
+            }));
+            segOrder.sort((a, b) => b.dy - a.dy || a.idx - b.idx);
+            for (let k = 0; k < segOrder.length; k++) {
+              drawSolidBox(segOrder[k].s, cam, focal, cx0, cy0);
+            }
+          }
+        }
+      }
+
+      function drawGridLines(gridLines, cam, focal, cx0, cy0) {
+        for (let i = 0; i < gridLines.length; i++) {
+          const ln = gridLines[i];
           const ca = toCamSpace(ln.a, cam);
           const cb = toCamSpace(ln.b, cam);
           if (ca[2] < NEAR_CLIP && cb[2] < NEAR_CLIP) continue;
@@ -1026,59 +1580,122 @@
           ctx.stroke();
           ctx.restore();
         }
+      }
 
-        // 2) ポリゴンをカメラ空間へ変換・クリッピング・奥行きソート（Painter's Algorithm）
-        const drawList = [];
-        for (const p of polys) {
-          const camPts = p.pts.map((pt) => toCamSpace(pt, cam));
-          const clipped = clipPolygonNear(camPts);
-          if (clipped.length < 3) continue;
-
-          let avgZ = 0;
-          for (let i = 0; i < clipped.length; i++) avgZ += clipped[i][2];
-          avgZ /= clipped.length;
-
-          drawList.push({
-            screenPts: clipped.map((cp) => projectCamPt(cp, focal, cx0, cy0)),
-            depth: avgZ,
-            fill: p.fill,
-            stroke: p.stroke
-          });
-        }
-
-        drawList.sort((a, b) => b.depth - a.depth);
-
-        for (const item of drawList) {
-          const sp = item.screenPts;
-          ctx.beginPath();
-          ctx.moveTo(sp[0][0], sp[0][1]);
-          for (let i = 1; i < sp.length; i++) {
-            ctx.lineTo(sp[i][0], sp[i][1]);
-          }
-          ctx.closePath();
-          if (item.fill) {
-            ctx.fillStyle = item.fill;
-            ctx.fill();
-          }
-          if (item.stroke) {
-            ctx.strokeStyle = item.stroke;
-            ctx.lineWidth = 0.85;
-            ctx.stroke();
+      function drawSlabSides(slabSides, cam, focal, cx0, cy0) {
+        for (let i = 0; i < slabSides.length; i++) {
+          const s = slabSides[i];
+          const dot = (cam.eyeX - s.midX) * s.nx + (cam.eyeZ - s.midZ) * s.nz;
+          if (dot > 0) {
+            drawPolygon3D(s.pts, s.fill, s.stroke, cam, focal, cx0, cy0);
           }
         }
+      }
 
-        // 3) 3D空間ラベルの描画
-        if (state.showLabels) {
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          for (const lb of labels) {
+      // =========================================================================
+      // 6. レンダリングループ（BSP階層順描画）
+      // =========================================================================
+      function renderScene() {
+        if (!canvas || !ctx) return;
+
+        const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+        grad.addColorStop(0, '#090f1d');
+        grad.addColorStop(1, '#111c33');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        const cam = getCameraBasis();
+        const focal = Math.min(viewW, viewH) * 0.92;
+        const cx0 = viewW * 0.5;
+        const cy0 = viewH * 0.52;
+
+        const scene = getSceneData();
+
+        const below = [];
+        const above = [];
+        const inside = [];
+        for (let i = 0; i < scene.floors.length; i++) {
+          const fl = scene.floors[i];
+          if (fl.ceilY <= cam.eyeY) {
+            below.push(fl);
+          } else if (fl.baseY >= cam.eyeY) {
+            above.push(fl);
+          } else {
+            inside.push(fl);
+          }
+        }
+        below.sort((a, b) => a.baseY - b.baseY);
+        above.sort((a, b) => b.baseY - a.baseY);
+        const floorOrder = below.concat(above, inside);
+
+        const allLabels = [];
+
+        for (let i = 0; i < floorOrder.length; i++) {
+          const fl = floorOrder[i];
+          for (let li = 0; li < fl.labels.length; li++) {
+            allLabels.push(fl.labels[li]);
+          }
+
+          if (cam.eyeY >= fl.baseY) {
+            drawSlabSides(fl.slabSides, cam, focal, cx0, cy0);
+            drawPolygon3D(fl.slabTop.pts, fl.slabTop.fill, fl.slabTop.stroke, cam, focal, cx0, cy0);
+
+            if (fl.gridLines.length > 0) {
+              drawGridLines(fl.gridLines, cam, focal, cx0, cy0);
+            }
+            for (let zi = 0; zi < fl.zones.length; zi++) {
+              const z = fl.zones[zi];
+              drawPolygon3D(z.pts, z.fill, z.stroke, cam, focal, cx0, cy0);
+            }
+
+            if (fl.beamPlane) {
+              if (cam.eyeY >= fl.beamY) {
+                drawSortedAABBItems(fl.lowerItems, cam, focal, cx0, cy0);
+                drawPolygon3D(fl.beamPlane.pts, fl.beamPlane.fill, fl.beamPlane.stroke, cam, focal, cx0, cy0);
+                drawSortedAABBItems(fl.upperItems, cam, focal, cx0, cy0);
+              } else {
+                drawSortedAABBItems(fl.upperItems, cam, focal, cx0, cy0);
+                drawPolygon3D(fl.beamPlane.pts, fl.beamPlane.fill, fl.beamPlane.stroke, cam, focal, cx0, cy0);
+                drawSortedAABBItems(fl.lowerItems, cam, focal, cx0, cy0);
+              }
+            } else {
+              drawSortedAABBItems(fl.lowerItems, cam, focal, cx0, cy0);
+            }
+          } else {
+            if (fl.beamPlane) {
+              drawSortedAABBItems(fl.upperItems, cam, focal, cx0, cy0);
+              drawPolygon3D(fl.beamPlane.pts, fl.beamPlane.fill, fl.beamPlane.stroke, cam, focal, cx0, cy0);
+              drawSortedAABBItems(fl.lowerItems, cam, focal, cx0, cy0);
+            } else {
+              drawSortedAABBItems(fl.lowerItems, cam, focal, cx0, cy0);
+            }
+            if (fl.gridLines.length > 0) {
+              drawGridLines(fl.gridLines, cam, focal, cx0, cy0);
+            }
+            drawSlabSides(fl.slabSides, cam, focal, cx0, cy0);
+            drawPolygon3D(fl.slabBot.pts, fl.slabBot.fill, fl.slabBot.stroke, cam, focal, cx0, cy0);
+          }
+        }
+
+        if (state.showLabels && allLabels.length > 0) {
+          const projectedLabels = [];
+          for (let i = 0; i < allLabels.length; i++) {
+            const lb = allLabels[i];
             if (lb.tier && !state.showTiers) continue;
             const cp = toCamSpace(lb.pos, cam);
             if (!cp || cp[2] < NEAR_CLIP + 0.5) continue;
             const [sx, sy] = projectCamPt(cp, focal, cx0, cy0);
             if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue;
             if (sx < -120 || sx > viewW + 120 || sy < -40 || sy > viewH + 40) continue;
+            projectedLabels.push({ lb, sx, sy, depth: cp[2] });
+          }
 
+          projectedLabels.sort((a, b) => b.depth - a.depth);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          for (let i = 0; i < projectedLabels.length; i++) {
+            const { lb, sx, sy } = projectedLabels[i];
             ctx.font = lb.small
               ? '600 10px "Inter", "Noto Sans JP", sans-serif'
               : lb.tier
@@ -1109,7 +1726,6 @@
       function setFloorFilter(floorVal, silent) {
         state.floorFilter = floorVal === 'all' ? 'all' : Number(floorVal);
 
-        // フロアボタンUI更新
         document.querySelectorAll('.floor-btn').forEach((btn) => {
           const isMatch = String(btn.dataset.floor) === String(floorVal);
           btn.className = isMatch
@@ -1124,8 +1740,10 @@
         if (stackControlBox) {
           stackControlBox.style.opacity = state.floorFilter === 'all' ? '1' : '0.45';
         }
+        if (stackSlider) {
+          stackSlider.disabled = state.floorFilter !== 'all';
+        }
 
-        // 歩行モード時は該当フロアの目線高さへ自動移動
         if (state.mode === 'walk') {
           const fl = state.floorFilter === 'all' ? state.walkFloor : state.floorFilter;
           state.walkFloor = fl;
@@ -1210,12 +1828,12 @@
       }
 
       let lastTime = performance.now();
+      let hasShownRenderError = false;
       function tick(now) {
         try {
           const dt = Math.min((now - lastTime) / 1000, 0.05);
           lastTime = now;
 
-          // スムーズカメラ補間
           if (state.lerping && state.mode !== 'walk') {
             const k = Math.min(1, dt * 5.5);
             state.orbitTarget.x += (state.desiredTarget.x - state.orbitTarget.x) * k;
@@ -1232,7 +1850,6 @@
             if (done) state.lerping = false;
           }
 
-          // ガイド自動再生
           if (state.mode === 'tour' && state.tourPlaying) {
             state.tourTimer += dt;
             if (state.tourTimer >= 4.8) {
@@ -1242,7 +1859,6 @@
             }
           }
 
-          // 歩行移動処理
           if (state.mode === 'walk') {
             const speed = 11.0 * dt;
             const fwd = (state.keys['KeyW'] || state.keys['ArrowUp'] || state.pad.fwd ? 1 : 0) -
@@ -1255,16 +1871,19 @@
               const cosY = Math.cos(state.walkYaw);
               state.walkPos.x += (sinY * fwd + cosY * strafe) * speed;
               state.walkPos.z += (-cosY * fwd + sinY * strafe) * speed;
-              // 敷地内にクランプ
               state.walkPos.x = Math.max(-TOTAL_X / 2 - 4, Math.min(TOTAL_X / 2 + 4, state.walkPos.x));
               state.walkPos.z = Math.max(-TOTAL_Y / 2 - 4, Math.min(TOTAL_Y / 2 + 4, state.walkPos.z));
             }
           }
 
           renderScene();
+          hasShownRenderError = false;
         } catch (err) {
           console.error('Render error:', err);
-          showToast('描画エラーを検知しました: ' + (err && err.message ? err.message : '不明'));
+          if (!hasShownRenderError) {
+            hasShownRenderError = true;
+            showToast('描画エラーを検知しました: ' + (err && err.message ? err.message : '不明'));
+          }
         }
         requestAnimationFrame(tick);
       }
@@ -1273,127 +1892,120 @@
       // 8. マウス・タッチ・キーボード・UIイベント登録
       // =========================================================================
       if (canvas) {
-      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      canvas.addEventListener('mousedown', (e) => {
-        state.dragging = true;
-        state.dragButton = e.button;
-        state.lastX = e.clientX;
-        state.lastY = e.clientY;
-        state.lerping = false;
-        canvas.classList.add('dragging');
-      });
-
-      window.addEventListener('mouseup', () => {
-        state.dragging = false;
-        canvas.classList.remove('dragging');
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!state.dragging) return;
-        const dx = e.clientX - state.lastX;
-        const dy = e.clientY - state.lastY;
-        state.lastX = e.clientX;
-        state.lastY = e.clientY;
-
-        if (state.mode === 'walk') {
-          state.walkYaw += dx * 0.0055;
-          state.walkPitch = Math.max(-0.75, Math.min(0.75, state.walkPitch - dy * 0.0045));
-        } else if (state.dragButton === 2 || e.shiftKey) {
-          // 平行移動（パン）：カメラ右方向とカメラ上方向に沿って注視点を移動
-          const panSpeed = state.orbitDist * 0.0014;
-          const cp = Math.cos(state.orbitPitch);
-          const sp = Math.sin(state.orbitPitch);
-          const cy = Math.cos(state.orbitYaw);
-          const sy = Math.sin(state.orbitYaw);
-
-          // カメラ前方ベクトル f（注視点 -> カメラ位置の逆方向）
-          const fx = -sy * cp;
-          const fy = -sp;
-          const fz = -cy * cp;
-
-          // カメラ右ベクトル r = normalize(f × worldUp)
-          let rx = -fz;
-          let rz = fx;
-          const rLen = Math.hypot(rx, rz) || 1;
-          rx /= rLen;
-          rz /= rLen;
-
-          // カメラ上ベクトル u = r × f
-          const ux = -rz * fy;
-          const uy = rz * fx - rx * fz;
-          const uz = rx * fy;
-
-          state.orbitTarget.x += (-dx * rx + dy * ux) * panSpeed;
-          state.orbitTarget.y += (dy * uy) * panSpeed;
-          state.orbitTarget.z += (-dx * rz + dy * uz) * panSpeed;
-        } else {
-          // オービット回転
-          state.orbitYaw -= dx * 0.0065;
-          state.orbitPitch = Math.max(-1.25, Math.min(1.38, state.orbitPitch + dy * 0.0055));
-        }
-      });
-
-      canvas.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        state.lerping = false;
-        if (state.mode === 'walk') {
-          const step = e.deltaY > 0 ? -2.2 : 2.2;
-          state.walkPos.x += Math.sin(state.walkYaw) * step;
-          state.walkPos.z -= Math.cos(state.walkYaw) * step;
-        } else {
-          state.orbitDist = Math.max(16, Math.min(180, state.orbitDist * (1 + e.deltaY * 0.001)));
-        }
-      }, { passive: false });
-
-      // タッチ操作（1本指ドラッグ回転・2本指ピンチ拡大縮小）
-      canvas.addEventListener('touchstart', (e) => {
-        state.lerping = false;
-        if (e.touches.length === 1) {
+        canvas.addEventListener('mousedown', (e) => {
           state.dragging = true;
-          state.lastX = e.touches[0].clientX;
-          state.lastY = e.touches[0].clientY;
-        } else if (e.touches.length === 2) {
+          state.dragButton = e.button;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+          state.lerping = false;
+          canvas.classList.add('dragging');
+        });
+
+        window.addEventListener('mouseup', () => {
           state.dragging = false;
-          state.pinchDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-        }
-      }, { passive: false });
+          canvas.classList.remove('dragging');
+        });
 
-      canvas.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (e.touches.length === 1 && state.dragging) {
-          const dx = e.touches[0].clientX - state.lastX;
-          const dy = e.touches[0].clientY - state.lastY;
-          state.lastX = e.touches[0].clientX;
-          state.lastY = e.touches[0].clientY;
+        window.addEventListener('mousemove', (e) => {
+          if (!state.dragging) return;
+          const dx = e.clientX - state.lastX;
+          const dy = e.clientY - state.lastY;
+          state.lastX = e.clientX;
+          state.lastY = e.clientY;
+
           if (state.mode === 'walk') {
-            state.walkYaw += dx * 0.0065;
-            state.walkPitch = Math.max(-0.75, Math.min(0.75, state.walkPitch - dy * 0.005));
-          } else {
-            state.orbitYaw -= dx * 0.007;
-            state.orbitPitch = Math.max(-1.25, Math.min(1.38, state.orbitPitch + dy * 0.006));
-          }
-        } else if (e.touches.length === 2 && state.pinchDist) {
-          const newDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          const ratio = state.pinchDist / (newDist || 1);
-          state.orbitDist = Math.max(16, Math.min(180, state.orbitDist * ratio));
-          state.pinchDist = newDist;
-        }
-      }, { passive: false });
+            state.walkYaw += dx * 0.0055;
+            state.walkPitch = Math.max(-0.75, Math.min(0.75, state.walkPitch - dy * 0.0045));
+          } else if (state.dragButton === 2 || e.shiftKey) {
+            const panSpeed = state.orbitDist * 0.0014;
+            const cp = Math.cos(state.orbitPitch);
+            const sp = Math.sin(state.orbitPitch);
+            const cy = Math.cos(state.orbitYaw);
+            const sy = Math.sin(state.orbitYaw);
 
-      canvas.addEventListener('touchend', () => {
-        state.dragging = false;
-        state.pinchDist = null;
-      });
+            const fx = -sy * cp;
+            const fy = -sp;
+            const fz = -cy * cp;
+
+            let rx = -fz;
+            let rz = fx;
+            const rLen = Math.hypot(rx, rz) || 1;
+            rx /= rLen;
+            rz /= rLen;
+
+            const ux = -rz * fy;
+            const uy = rz * fx - rx * fz;
+            const uz = rx * fy;
+
+            state.orbitTarget.x += (-dx * rx + dy * ux) * panSpeed;
+            state.orbitTarget.y += (dy * uy) * panSpeed;
+            state.orbitTarget.z += (-dx * rz + dy * uz) * panSpeed;
+          } else {
+            state.orbitYaw -= dx * 0.0065;
+            state.orbitPitch = Math.max(-1.25, Math.min(1.38, state.orbitPitch + dy * 0.0055));
+          }
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          state.lerping = false;
+          if (state.mode === 'walk') {
+            const step = e.deltaY > 0 ? -2.2 : 2.2;
+            state.walkPos.x += Math.sin(state.walkYaw) * step;
+            state.walkPos.z -= Math.cos(state.walkYaw) * step;
+          } else {
+            state.orbitDist = Math.max(16, Math.min(180, state.orbitDist * (1 + e.deltaY * 0.001)));
+          }
+        }, { passive: false });
+
+        canvas.addEventListener('touchstart', (e) => {
+          state.lerping = false;
+          if (e.touches.length === 1) {
+            state.dragging = true;
+            state.lastX = e.touches[0].clientX;
+            state.lastY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            state.dragging = false;
+            state.pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          if (e.touches.length === 1 && state.dragging) {
+            const dx = e.touches[0].clientX - state.lastX;
+            const dy = e.touches[0].clientY - state.lastY;
+            state.lastX = e.touches[0].clientX;
+            state.lastY = e.touches[0].clientY;
+            if (state.mode === 'walk') {
+              state.walkYaw += dx * 0.0065;
+              state.walkPitch = Math.max(-0.75, Math.min(0.75, state.walkPitch - dy * 0.005));
+            } else {
+              state.orbitYaw -= dx * 0.007;
+              state.orbitPitch = Math.max(-1.25, Math.min(1.38, state.orbitPitch + dy * 0.006));
+            }
+          } else if (e.touches.length === 2 && state.pinchDist) {
+            const newDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const ratio = state.pinchDist / (newDist || 1);
+            state.orbitDist = Math.max(16, Math.min(180, state.orbitDist * ratio));
+            state.pinchDist = newDist;
+          }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+          state.dragging = false;
+          state.pinchDist = null;
+        });
       }
 
-      // キーボード
       window.addEventListener('keydown', (e) => {
         state.keys[e.code] = true;
       });
@@ -1401,7 +2013,6 @@
         state.keys[e.code] = false;
       });
 
-      // バーチャルパッド（歩行巡回用）
       function bindPad(id, prop) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -1418,7 +2029,6 @@
       bindPad('pad-left', 'left');
       bindPad('pad-right', 'right');
 
-      // モード切替ボタン
       const modeOrbitBtn = document.getElementById('mode-orbit');
       const modeWalkBtn = document.getElementById('mode-walk');
       const modeTourBtn = document.getElementById('mode-tour');
@@ -1426,7 +2036,6 @@
       if (modeWalkBtn) modeWalkBtn.addEventListener('click', () => setMode('walk'));
       if (modeTourBtn) modeTourBtn.addEventListener('click', () => setMode('tour'));
 
-      // ドロワー開閉
       let drawerOpen = window.innerWidth >= 768;
       function syncDrawer() {
         if (drawerEl) {
@@ -1442,12 +2051,10 @@
         });
       }
 
-      // フロア選択ボタン
       document.querySelectorAll('.floor-btn').forEach((btn) => {
         btn.addEventListener('click', () => setFloorFilter(btn.dataset.floor, false));
       });
 
-      // 層間オフセットスライダー
       if (stackSlider) {
         stackSlider.addEventListener('input', () => {
           state.stackFactor = parseFloat(stackSlider.value);
@@ -1455,12 +2062,10 @@
         });
       }
 
-      // クイック巡回ポイント
       document.querySelectorAll('.vp-btn').forEach((btn) => {
         btn.addEventListener('click', () => applyViewpoint(btn.dataset.vp));
       });
 
-      // ガイド巡回コントロール
       const tourPrevBtn = document.getElementById('tour-prev');
       const tourNextBtn = document.getElementById('tour-next');
       if (tourPrevBtn) {
@@ -1486,7 +2091,6 @@
         });
       }
 
-      // レイヤーチェックボックス
       const chkTiers = document.getElementById('chk-tiers');
       const chkBeams = document.getElementById('chk-beams');
       const chkGrid = document.getElementById('chk-grid');
@@ -1496,7 +2100,6 @@
       if (chkGrid) chkGrid.addEventListener('change', (e) => { state.showGrid = e.target.checked; });
       if (chkLabels) chkLabels.addEventListener('change', (e) => { state.showLabels = e.target.checked; });
 
-      // 起動（DOMContentLoaded / load 両対応で確実に開始）
       let loopStarted = false;
       function startLoop() {
         if (loopStarted) return;
