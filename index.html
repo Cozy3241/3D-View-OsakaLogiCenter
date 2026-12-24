@@ -183,6 +183,10 @@
       <section class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 flex flex-col gap-1.5 text-xs">
         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">表示レイヤー</div>
         <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-slate-200">段数バッジ（1段/2段/3段）</span>
+          <input id="chk-tiers" type="checkbox" checked class="accent-sky-400 w-4 h-4 rounded" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
           <span class="text-slate-200">梁下高さ基準面</span>
           <input id="chk-beams" type="checkbox" checked class="accent-sky-400 w-4 h-4 rounded" />
         </label>
@@ -198,18 +202,18 @@
 
       <!-- 凡例 -->
       <section class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800 text-[11px] flex flex-col gap-1.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">凡例（標準保管プラン）</div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">凡例（標準保管プラン・段数）</div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-sky-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">テナー保管（14×11 / 11×11 H1500）</span>
+          <span class="text-slate-300">テナー保管（14×11 / 11×11 H1500・2〜3段）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">ベタ置き・圧縮保管（140×120）</span>
+          <span class="text-slate-300">ベタ置き・圧縮保管（2段／3段）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-fuchsia-500 inline-block shrink-0"></span>
-          <span class="text-slate-300">軽量ラック（1515 / 1200×450）</span>
+          <span class="text-slate-300">軽量ラック（1段/平置き相当・1515/1200×450）</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-rose-500/80 inline-block shrink-0"></span>
@@ -218,6 +222,11 @@
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-sm bg-blue-500/80 inline-block shrink-0"></span>
           <span class="text-slate-300">1F 低天井ゾーン（梁下 2,800mm）</span>
+        </div>
+        <div class="border-t border-slate-800 pt-1.5 mt-0.5 text-[10px] text-slate-300 space-y-0.5">
+          <div><span class="font-bold text-emerald-300">[1段/平積み]</span> 1箱（隙間なし単層）</div>
+          <div><span class="font-bold text-sky-300">[2段積み]</span> 隙間をあけて2箱積上げ＋色濃淡</div>
+          <div><span class="font-bold text-amber-300">[3段積み]</span> 隙間をあけて3箱積上げ＋色濃淡</div>
         </div>
       </section>
 
@@ -292,6 +301,51 @@
         return -TOTAL_Y / 2 + (map[rowChar] ?? 0) * Y_PITCH;
       };
 
+      // =========================================================================
+      // 1b. 3Dカラーパレット定義（柱・テナー・ベタ置き・軽量ラック）
+      // =========================================================================
+      const COL_COL = {
+        top: 'rgba(148, 163, 184, 0.72)',
+        side: 'rgba(100, 116, 139, 0.62)',
+        stroke: 'rgba(203, 213, 225, 0.65)'
+      };
+      const COL_NEST = {
+        top: 'rgba(56, 189, 248, 0.85)',
+        side: 'rgba(14, 165, 233, 0.72)',
+        stroke: 'rgba(186, 230, 253, 0.85)'
+      };
+      const COL_BETA = {
+        top: 'rgba(251, 191, 36, 0.86)',
+        side: 'rgba(245, 158, 11, 0.74)',
+        stroke: 'rgba(254, 243, 199, 0.85)'
+      };
+      const COL_RACK = {
+        top: 'rgba(232, 121, 249, 0.84)',
+        side: 'rgba(192, 38, 211, 0.72)',
+        stroke: 'rgba(250, 232, 255, 0.82)'
+      };
+
+      // RGBA文字列のRGB部分を下段→上段の濃淡（淡色→濃色）に調整するヘルパー
+      function shadeRgba(rgbaStr, tierIdx, totalTiers) {
+        const match = rgbaStr.match(/rgba?\(([^)]+)\)/i);
+        if (!match) return rgbaStr;
+        const parts = match[1].split(',').map((v) => v.trim());
+        const r = Number(parts[0]) || 128;
+        const g = Number(parts[1]) || 128;
+        const b = Number(parts[2]) || 128;
+        const a = parts[3] !== undefined ? Number(parts[3]) : 0.8;
+
+        const denom = Math.max(1, totalTiers - 1);
+        const ratio = totalTiers <= 1 ? 0.5 : tierIdx / denom; // 0(下段:淡) -> 1(上段:濃)
+        // 下段は明るく(最大+34)、上段は少し深く(最大-24)して同系色の濃淡を出す
+        const delta = Math.round(34 * (1 - ratio) - 24 * ratio);
+        const nr = Math.max(0, Math.min(255, r + delta));
+        const ng = Math.max(0, Math.min(255, g + delta));
+        const nb = Math.max(0, Math.min(255, b + delta));
+        const na = Math.max(0.25, Math.min(0.95, a + (ratio - 0.5) * 0.14));
+        return `rgba(${nr}, ${ng}, ${nb}, ${na.toFixed(2)})`;
+      }
+
       const FLOOR_SPECS = [
         {
           floor: 1,
@@ -337,6 +391,24 @@
         if (!spec) return 0;
         const factor = state.floorFilter === 'all' ? state.stackFactor : 1.0;
         return spec.baseY * factor;
+      }
+
+      // 建物外周XZ座標（北西角斜めカット・X13〜X14延長を含む時計回りポリゴン）
+      function getBuildingOutlineXZ() {
+        const xWest = xPos(1);
+        const xEast = xPos(13) + X_EXT;
+        const zNorth = zPos('E');
+        const zSouth = zPos('A');
+        const cutOffsetX = X_PITCH * 0.65;
+        const cutOffsetZ = Y_PITCH * 0.65;
+
+        return [
+          [xWest + cutOffsetX, zNorth],
+          [xEast, zNorth],
+          [xEast, zSouth],
+          [xWest, zSouth],
+          [xWest, zNorth + cutOffsetZ]
+        ];
       }
 
       const VIEWPOINTS = {
@@ -399,6 +471,7 @@
         mode: 'orbit',          // 'orbit' | 'walk' | 'tour'
         floorFilter: 'all',     // 'all' | 1 | 2 | 3 | 4
         stackFactor: 1.0,
+        showTiers: true,
         showBeams: true,
         showGrid: true,
         showLabels: true,
@@ -435,7 +508,7 @@
       // 3. DOM参照・ユーティリティ
       // =========================================================================
       const canvas = document.getElementById('scene-canvas');
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas ? canvas.getContext('2d') : null;
       const toastEl = document.getElementById('status-toast');
       const drawerEl = document.getElementById('control-drawer');
       const walkHudEl = document.getElementById('walk-hud');
@@ -460,12 +533,13 @@
       }
 
       // キャンバスリサイズ（高DPI対応）
-      let viewW = window.innerWidth;
-      let viewH = window.innerHeight;
+      let viewW = Math.max(320, window.innerWidth || 800);
+      let viewH = Math.max(240, window.innerHeight || 600);
       function resizeCanvas() {
+        if (!canvas || !ctx) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        viewW = window.innerWidth;
-        viewH = window.innerHeight;
+        viewW = Math.max(320, window.innerWidth || canvas.clientWidth || 800);
+        viewH = Math.max(240, window.innerHeight || canvas.clientHeight || 600);
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         canvas.style.width = viewW + 'px';
@@ -475,269 +549,277 @@
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
+      // 角丸矩形ヘルパー（環境差による ctx.roundRect 未対応を回避）
+      function drawRoundedRectPath(context, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        context.beginPath();
+        if (typeof context.roundRect === 'function') {
+          context.roundRect(x, y, w, h, radius);
+        } else {
+          context.moveTo(x + radius, y);
+          context.arcTo(x + w, y, x + w, y + h, radius);
+          context.arcTo(x + w, y + h, x, y + h, radius);
+          context.arcTo(x, y + h, x, y, radius);
+          context.arcTo(x, y, x + w, y, radius);
+          context.closePath();
+        }
+      }
+
       // =========================================================================
-      // 4. 3Dジオメトリ生成（フロアごとのモデルキャッシュ）
+      // 4. 3Dジオメトリ生成（段数：1段/平積み・2段積み・3段積み表現対応）
       // =========================================================================
-      // 各プリミティブ:
-      //   - poly: { type:'poly', pts:[[x,y,z],...], fill, stroke, alpha }
-      //   - line: { type:'line', a:[x,y,z], b:[x,y,z], stroke, width, dash }
-      //   - label: { type:'label', pos:[x,y,z], text, bg, color, accent }
-      function addBox(list, cx, baseY, cz, w, h, d, colors) {
+      function addBox(list, cx, baseY, cz, w, h, d, colors, tiers, lines) {
         const x0 = cx - w / 2, x1 = cx + w / 2;
-        const y0 = baseY,      y1 = baseY + h;
         const z0 = cz - d / 2, z1 = cz + d / 2;
-        const stroke = colors.stroke || 'rgba(15,23,42,0.55)';
+        const y0 = baseY, y1 = baseY + h;
 
-        // 天面 (+Y)
-        list.push({
-          type: 'poly',
-          pts: [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]],
-          fill: colors.top,
-          stroke
-        });
-        // 南面 (+Z)
-        list.push({
-          type: 'poly',
-          pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
-          fill: colors.front,
-          stroke
-        });
-        // 北面 (-Z)
-        list.push({
-          type: 'poly',
-          pts: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]],
-          fill: colors.back || colors.front,
-          stroke
-        });
-        // 東面 (+X)
-        list.push({
-          type: 'poly',
-          pts: [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]],
-          fill: colors.side,
-          stroke
-        });
-        // 西面 (-X)
-        list.push({
-          type: 'poly',
-          pts: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
-          fill: colors.side,
-          stroke
-        });
-      }
-
-      // 建物の平面外形ポリゴン（北西角斜めカット反映: X1-D -> X2-E -> X13+1.5-E -> X13+1.5-A -> X1-A）
-      function getSlabOutline(y) {
-        const xW = xPos(1);
-        const xW2 = xPos(2);
-        const xE = xPos(13) + X_EXT;
-        const zN = zPos('E');
-        const zD = zPos('D');
-        const zS = zPos('A');
-        return [
-          [xW, y, zD],
-          [xW2, y, zN],
-          [xE, y, zN],
-          [xE, y, zS],
-          [xW, y, zS]
+        const v = [
+          [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], // 0..3 北(-Z)
+          [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]  // 4..7 南(+Z)
         ];
+
+        const faces = [
+          { idx: [0, 3, 2, 1], fill: colors.side || colors.top, stroke: colors.stroke },
+          { idx: [4, 5, 6, 7], fill: colors.side || colors.top, stroke: colors.stroke },
+          { idx: [0, 4, 7, 3], fill: colors.side || colors.top, stroke: colors.stroke },
+          { idx: [1, 2, 6, 5], fill: colors.side || colors.top, stroke: colors.stroke },
+          { idx: [3, 7, 6, 2], fill: colors.top, stroke: colors.stroke }
+        ];
+
+        for (const f of faces) {
+          list.push({
+            pts: f.idx.map((i) => v[i]),
+            fill: f.fill,
+            stroke: f.stroke
+          });
+        }
+
+        const stackCount = Math.max(1, Math.min(3, Number(tiers) || 1));
+        if (lines && stackCount > 1) {
+          for (let s = 1; s < stackCount; s++) {
+            const sy = y0 + (h * s) / stackCount;
+            const ring = [
+              [x0, sy, z0],
+              [x1, sy, z0],
+              [x1, sy, z1],
+              [x0, sy, z1]
+            ];
+            for (let i = 0; i < 4; i++) {
+              lines.push({
+                type: 'line',
+                a: ring[i],
+                b: ring[(i + 1) % 4],
+                stroke: 'rgba(255, 255, 255, 0.75)',
+                width: 1.35
+              });
+            }
+          }
+        }
       }
 
-      function addRectZone(list, xMin, xMax, zMin, zMax, y, fill, stroke) {
+      // tiers: 1（平積み/1段）, 2（2段積み）, 3（3段積み）
+      // 2段・3段は段ごとに少し隙間をあけて積み上げ、下段→上段で同系色の濃淡を付与
+      function addTieredBox(list, lines, cx, baseY, cz, w, h, d, colors, tiers) {
+        const stackCount = Math.max(1, Math.min(3, Number(tiers) || 1));
+        if (stackCount <= 1) {
+          addBox(list, cx, baseY, cz, w, h, d, colors, 1, null);
+          return;
+        }
+
+        const gap = Math.min(0.18, h * 0.045);
+        const totalGap = gap * (stackCount - 1);
+        const unitH = Math.max(0.35, (h - totalGap) / stackCount);
+
+        for (let s = 0; s < stackCount; s++) {
+          const segBaseY = baseY + s * (unitH + gap);
+          const shadedColors = {
+            top: shadeRgba(colors.top, s, stackCount),
+            side: shadeRgba(colors.side || colors.top, s, stackCount),
+            stroke: colors.stroke
+          };
+          addBox(list, cx, segBaseY, cz, w, unitH, d, shadedColors, 1, lines);
+        }
+      }
+
+      function addRectZone(list, x0, x1, z0, z1, y, fill, stroke) {
+        const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+        const minZ = Math.min(z0, z1), maxZ = Math.max(z0, z1);
         list.push({
-          type: 'poly',
           pts: [
-            [xMin, y, zMin],
-            [xMax, y, zMin],
-            [xMax, y, zMax],
-            [xMin, y, zMax]
+            [minX, y, minZ],
+            [maxX, y, minZ],
+            [maxX, y, maxZ],
+            [minX, y, maxZ]
           ],
           fill,
           stroke
         });
       }
 
-      // カラーパレット
-      const COL_NEST = {
-        top: 'rgba(56, 189, 248, 0.92)',
-        front: 'rgba(14, 165, 233, 0.88)',
-        side: 'rgba(2, 132, 199, 0.88)',
-        stroke: 'rgba(12, 74, 110, 0.7)'
-      };
-      const COL_BETA = {
-        top: 'rgba(251, 191, 36, 0.92)',
-        front: 'rgba(245, 158, 11, 0.88)',
-        side: 'rgba(217, 119, 6, 0.88)',
-        stroke: 'rgba(120, 53, 15, 0.7)'
-      };
-      const COL_RACK = {
-        top: 'rgba(232, 121, 249, 0.92)',
-        front: 'rgba(217, 70, 239, 0.86)',
-        side: 'rgba(162, 28, 175, 0.86)',
-        stroke: 'rgba(88, 28, 135, 0.7)'
-      };
-      const COL_COL = {
-        top: 'rgba(203, 213, 225, 0.92)',
-        front: 'rgba(148, 163, 184, 0.78)',
-        side: 'rgba(100, 116, 139, 0.78)',
-        stroke: 'rgba(30, 41, 59, 0.6)'
-      };
-      const COL_CORE = {
-        top: 'rgba(71, 85, 105, 0.92)',
-        front: 'rgba(51, 65, 85, 0.88)',
-        side: 'rgba(30, 41, 59, 0.88)',
-        stroke: 'rgba(148, 163, 184, 0.55)'
-      };
-
-      // 指定フロアの描画プリミティブを構築
+      // 各フロアの床スラブ・柱・梁下基準面・エリア・保管ブロックを生成
       function buildFloorGeometry(spec, baseY, polys, lines, labels) {
-        const slabPts = getSlabOutline(baseY);
-        // 床スラブ
+        const outlineXZ = getBuildingOutlineXZ();
+        const slabThick = 0.25;
+        const zoneY = baseY + 0.04;
+
+        // 1) 床スラブ上面・下面ポリゴン
+        const topPts = outlineXZ.map(([x, z]) => [x, baseY, z]);
+        const botPts = outlineXZ.map(([x, z]) => [x, baseY - slabThick, z]);
         polys.push({
-          type: 'poly',
-          pts: slabPts,
-          fill: 'rgba(30, 41, 59, 0.78)',
-          stroke: 'rgba(148, 163, 184, 0.75)'
+          pts: topPts,
+          fill: 'rgba(30, 41, 59, 0.72)',
+          stroke: 'rgba(125, 211, 252, 0.55)'
+        });
+        polys.push({
+          pts: botPts,
+          fill: 'rgba(15, 23, 42, 0.65)',
+          stroke: 'rgba(71, 85, 105, 0.45)'
         });
 
-        // 梁下基準面（チェック時）
+        // 床外周側面
+        for (let i = 0; i < outlineXZ.length; i++) {
+          const [ax, az] = outlineXZ[i];
+          const [bx, bz] = outlineXZ[(i + 1) % outlineXZ.length];
+          polys.push({
+            pts: [
+              [ax, baseY - slabThick, az],
+              [bx, baseY - slabThick, bz],
+              [bx, baseY, bz],
+              [ax, baseY, az]
+            ],
+            fill: 'rgba(51, 65, 85, 0.78)',
+            stroke: 'rgba(148, 163, 184, 0.5)'
+          });
+        }
+
+        // 2) 梁下高さ基準面（オプション表示）
         if (state.showBeams) {
           const beamY = baseY + spec.beamH;
-          const bPts = getSlabOutline(beamY);
-          for (let i = 0; i < bPts.length; i++) {
-            lines.push({
-              type: 'line',
-              a: bPts[i],
-              b: bPts[(i + 1) % bPts.length],
-              stroke: spec.floor === 4 ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.42)',
-              width: 1.2,
-              dash: [5, 5]
-            });
-          }
+          polys.push({
+            pts: outlineXZ.map(([x, z]) => [x, beamY, z]),
+            fill: 'rgba(56, 189, 248, 0.05)',
+            stroke: 'rgba(56, 189, 248, 0.28)'
+          });
         }
 
-        // 構造柱（X1〜X13 × Y A〜E、ただし北西カット X1-E は除外）
-        const colH = spec.ceilH;
+        // 3) 柱（各階の床から天井下高さ spec.ceilH まで伸ばす）
+        const colW = 0.55;
+        const colD = 0.55;
+        const colH = Math.max(1.0, spec.ceilH);
         const rows = ['E', 'D', 'C', 'B', 'A'];
         for (let xi = 1; xi <= 13; xi++) {
-          for (const rc of rows) {
+          for (let ri = 0; ri < rows.length; ri++) {
+            const rc = rows[ri];
+            // 北西角斜めカット部分（X1, Y-E）は柱なし
             if (xi === 1 && rc === 'E') continue;
-            addBox(polys, xPos(xi), baseY, zPos(rc), 0.75, colH, 0.75, COL_COL);
+            addBox(polys, xPos(xi), baseY, zPos(rc), colW, colH, colD, COL_COL, 1, null);
           }
         }
 
-        // EV・階段コア（X4-X5 B-C / X9-X10 B-C + EV突出 X8.5-X9）
-        addBox(polys, (xPos(4) + xPos(5)) / 2, baseY, (zPos('B') + zPos('C')) / 2, 6.2, spec.beamH * 0.92, 6.4, COL_CORE);
-        addBox(polys, (xPos(9) + xPos(10)) / 2, baseY, (zPos('B') + zPos('C')) / 2, 6.2, spec.beamH * 0.92, 6.4, COL_CORE);
-        addBox(polys, xPos(9) - 1.6, baseY, (zPos('B') + zPos('C')) / 2 + 0.6, 2.8, spec.beamH * 0.92, 4.4, COL_CORE);
-
-        const zoneY = baseY + 0.05;
-
-        // ---------------------------------------------------------------------
-        // 各フロア固有のエリア・保管ラック配置
-        // ---------------------------------------------------------------------
+        // 4) フロア別ゾーニングと保管ブロック（1段/平置き・2段積み・3段積み）
         if (spec.floor === 1) {
-          // 1F 西側事務所エリア（X1〜X2）
-          polys.push({
-            type: 'poly',
-            pts: [
-              [xPos(1), zoneY, zPos('D')],
-              [xPos(2), zoneY, zPos('E')],
-              [xPos(2), zoneY, zPos('A')],
-              [xPos(1), zoneY, zPos('A')]
-            ],
-            fill: 'rgba(244, 63, 94, 0.32)',
-            stroke: 'rgba(251, 113, 133, 0.85)'
-          });
+          // 1F 西側 事務所エリア（X1〜X2付近）
+          addRectZone(polys, xPos(1) + 0.3, xPos(2) - 0.3, zPos('D') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.24)', 'rgba(251, 113, 133, 0.75)');
 
-          // 1F 低天井ゾーン（X2〜X3、梁下 2,800mm）
-          addRectZone(polys, xPos(2), xPos(3), zPos('E'), zPos('A'), zoneY, 'rgba(59, 130, 246, 0.28)', 'rgba(96, 165, 250, 0.85)');
-          if (state.showBeams) {
-            addRectZone(polys, xPos(2), xPos(3), zPos('E'), zPos('A'), baseY + 2.8, 'rgba(59, 130, 246, 0.14)', 'rgba(96, 165, 250, 0.7)');
+          // 1F 梁下2,800mm 低天井帯（X2〜X3付近）
+          addRectZone(polys, xPos(2) + 0.2, xPos(3) - 0.2, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(59, 130, 246, 0.26)', 'rgba(96, 165, 250, 0.8)');
+
+          // 1F E1/E2/E3 荷捌きエリア（南側・中央帯）
+          addRectZone(polys, xPos(4) + 0.3, xPos(5) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
+          addRectZone(polys, xPos(6) + 0.3, xPos(8) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
+          addRectZone(polys, xPos(10) + 0.3, xPos(12) - 0.3, zPos('C') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.65)');
+
+          // 1F ベタ置き・テナー保管ブロック
+          for (let xi = 5; xi <= 8; xi++) {
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('E') + 3.8, 5.2, 4.6, 5.2, COL_BETA, 3);
           }
-
-          // 1F 荷捌きエリア（X3-X5 A-B、X6-X8 A-C、X10-X12 A-C）
-          addRectZone(polys, xPos(3), xPos(5), zPos('B'), zPos('A'), zoneY, 'rgba(244, 63, 94, 0.26)', 'rgba(251, 113, 133, 0.75)');
-          addRectZone(polys, xPos(6), xPos(8), zPos('C'), zPos('A'), zoneY, 'rgba(244, 63, 94, 0.26)', 'rgba(251, 113, 133, 0.75)');
-          addRectZone(polys, xPos(10), xPos(12), zPos('C'), zPos('A'), zoneY, 'rgba(244, 63, 94, 0.26)', 'rgba(251, 113, 133, 0.75)');
-
-          // 1F E1〜E2北側 ベタ置き保管（140×120、最大3段=4.8m相当）
-          for (let xi = 4; xi <= 7; xi++) {
-            addBox(polys, xPos(xi) + 3.5, baseY, zPos('E') + 3.8, 5.2, 4.6, 5.4, COL_BETA);
+          for (let xi = 5; xi <= 6; xi++) {
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('A') - 3.6, 5.0, 3.2, 4.8, COL_BETA, 2);
           }
-          // 1F X5-X6 南側ベタ置き（2段=3.2m）
-          addBox(polys, xPos(5) + 3.5, baseY, zPos('B') - 3.6, 5.0, 3.2, 5.2, COL_BETA);
-          addBox(polys, xPos(5) + 3.5, baseY, zPos('A') - 3.6, 5.0, 3.2, 5.2, COL_BETA);
-
-          // 1F E3棟 テナー保管（X8〜X13 北側・東側、3段=4.8m）
-          for (let xi = 8; xi <= 12; xi++) {
-            addBox(polys, xPos(xi) + 3.5, baseY, zPos('E') + 3.7, 4.2, 4.7, 5.2, COL_NEST);
-            addBox(polys, xPos(xi) + 3.5, baseY, zPos('D') + 2.6, 4.2, 4.7, 3.4, COL_NEST);
+          for (let xi = 9; xi <= 12; xi++) {
+            addTieredBox(polys, lines, xPos(xi) + 3.0, baseY, zPos('E') + 3.7, 4.8, 4.7, 2.4, COL_NEST, 3);
           }
-          // 東端 X12-X13 沿い
-          addBox(polys, xPos(12) + 5.2, baseY, zPos('C') + 3.5, 2.2, 4.7, 5.6, COL_NEST);
-          addBox(polys, xPos(12) + 5.2, baseY, zPos('B') + 3.5, 2.2, 4.7, 5.6, COL_NEST);
         }
 
         if (spec.floor === 2) {
-          // 2F E2棟 作業エリア（X5〜X9、A〜E）
-          addRectZone(polys, xPos(5), xPos(9), zPos('E'), zPos('A'), zoneY, 'rgba(244, 63, 94, 0.28)', 'rgba(251, 113, 133, 0.85)');
+          // 2F E2棟 中央 作業エリア（X5〜X9、E〜A）
+          addRectZone(polys, xPos(5) + 0.3, xPos(9) - 0.3, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(244, 63, 94, 0.18)', 'rgba(251, 113, 133, 0.72)');
 
-          // 2F E1棟 テナー保管（X2〜X5、3段=4.5m）
+          // 2F E1棟 テナー保管（3段積み）
           for (let xi = 2; xi <= 4; xi++) {
-            addBox(polys, xPos(xi) + 2.6, baseY, zPos('E') + 3.8, 4.6, 4.4, 2.4, COL_NEST);
-            addBox(polys, xPos(xi) + 2.6, baseY, zPos('D') + 3.4, 4.6, 4.4, 2.4, COL_NEST);
-            if (xi < 4) {
-              addBox(polys, xPos(xi) + 2.6, baseY, zPos('C') + 3.2, 4.6, 4.4, 2.4, COL_NEST);
-            }
-            addBox(polys, xPos(xi) + 2.6, baseY, zPos('B') + 3.7, 3.8, 4.4, 2.6, COL_NEST);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.8, 4.6, 4.4, 2.4, COL_NEST, 3);
+            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('D') + 3.4, 4.6, 4.4, 2.4, COL_NEST, 3);
+            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('C') + 3.2, 4.6, 4.4, 2.4, COL_NEST, 3);
+            addTieredBox(polys, lines, xPos(xi) + 2.6, baseY, zPos('B') + 3.7, 3.8, 4.4, 2.6, COL_NEST, 3);
           }
 
-          // 2F E3棟 北側 軽量ラック群（X9〜X13、E〜C、1515/1200×450）
+          // 2F E3棟 北側 軽量ラック群（X9〜X13、E〜C、1段/平置き相当）
           for (let r = 0; r < 11; r++) {
             const rx = xPos(9) + 1.6 + r * 2.45;
-            addBox(polys, rx, baseY, zPos('E') + 3.6, 0.95, 2.1, 5.6, COL_RACK);
-            addBox(polys, rx, baseY, zPos('D') + 3.6, 0.95, 2.1, 5.6, COL_RACK);
+            addTieredBox(polys, lines, rx, baseY, zPos('E') + 3.6, 0.95, 2.1, 5.6, COL_RACK, 1);
+            addTieredBox(polys, lines, rx, baseY, zPos('D') + 3.6, 0.95, 2.1, 5.6, COL_RACK, 1);
           }
 
-          // 2F E3棟 南側 テナー保管（X10〜X13、C〜A）
+          // 2F E3棟 南側 テナー保管（X10〜X13、C〜A、3段積み）
           for (let xi = 10; xi <= 12; xi++) {
-            addBox(polys, xPos(xi) + 3.2, baseY, zPos('C') + 2.4, 4.8, 4.4, 2.2, COL_NEST);
-            addBox(polys, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 4.4, 4.4, 2.6, COL_NEST);
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('C') + 2.4, 4.8, 4.4, 2.2, COL_NEST, 3);
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 4.4, 4.4, 2.6, COL_NEST, 3);
           }
         }
 
         if (spec.floor === 3) {
-          // 3F 全棟 テナー保管主体（3段=4.5m、通路確保）
+          // 3F 全棟 テナー保管主体（3段積み、通路確保）
           for (let xi = 2; xi <= 12; xi++) {
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 4.4, 2.4, COL_NEST);
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 4.4, 2.4, COL_NEST);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 4.4, 2.4, COL_NEST, 3);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 4.4, 2.4, COL_NEST, 3);
             // EV/階段コア（xi=4, 9）を回避
             if (xi !== 4 && xi !== 9) {
-              addBox(polys, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 4.4, 2.4, COL_NEST);
+              addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 4.4, 2.4, COL_NEST, 3);
             }
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.0, 4.4, 2.8, COL_NEST);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.0, 4.4, 2.8, COL_NEST, 3);
           }
         }
 
         if (spec.floor === 4) {
-          // 4F E1〜E2棟 圧縮保管エリア（2段制限=3.3m、梁下4,500mm遵守）
+          // 4F E1〜E2棟 圧縮保管エリア（2段積み制限、梁下4,500mm遵守）
           addRectZone(polys, xPos(1) + 0.4, xPos(9) - 0.3, zPos('E') + 0.3, zPos('A') - 0.3, zoneY, 'rgba(245, 158, 11, 0.16)', 'rgba(251, 191, 36, 0.75)');
 
           for (let xi = 2; xi <= 8; xi++) {
-            addBox(polys, xPos(xi) + 3.2, baseY, zPos('E') + 3.8, 5.4, 3.2, 5.4, COL_BETA);
-            addBox(polys, xPos(xi) + 3.2, baseY, zPos('D') + 2.2, 5.4, 3.2, 2.6, COL_BETA);
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('E') + 3.8, 5.4, 3.2, 5.4, COL_BETA, 2);
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('D') + 2.2, 5.4, 3.2, 2.6, COL_BETA, 2);
             if (xi !== 4 && xi !== 8) {
-              addBox(polys, xPos(xi) + 3.2, baseY, zPos('C') + 3.5, 5.0, 3.2, 4.6, COL_BETA);
+              addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('C') + 3.5, 5.0, 3.2, 4.6, COL_BETA, 2);
             }
-            addBox(polys, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 5.0, 3.2, 5.0, COL_BETA);
+            addTieredBox(polys, lines, xPos(xi) + 3.2, baseY, zPos('B') + 3.8, 5.0, 3.2, 5.0, COL_BETA, 2);
           }
 
-          // 4F E3棟 テナー保管（2段制限=3.2m）
+          // 4F E3棟 テナー保管（2段積み制限）
           for (let xi = 10; xi <= 12; xi++) {
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 3.1, 2.4, COL_NEST);
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 3.1, 2.4, COL_NEST);
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 3.1, 2.4, COL_NEST);
-            addBox(polys, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.2, 3.1, 2.6, COL_NEST);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('E') + 3.7, 4.8, 3.1, 2.4, COL_NEST, 2);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('D') + 3.5, 4.8, 3.1, 2.4, COL_NEST, 2);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('C') + 3.5, 4.8, 3.1, 2.4, COL_NEST, 2);
+            addTieredBox(polys, lines, xPos(xi) + 2.8, baseY, zPos('B') + 3.8, 4.2, 3.1, 2.6, COL_NEST, 2);
+          }
+        }
+
+        // 段数バッジラベル（[1段/平] / [2段] / [3段]）
+        if (state.showTiers && state.showLabels) {
+          if (spec.floor === 1) {
+            labels.push({ pos: [xPos(6), baseY + 5.1, zPos('E') + 3.8], text: '[3段]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(5.5), baseY + 3.7, zPos('A') - 3.6], text: '[2段]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(10.5), baseY + 5.2, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+          } else if (spec.floor === 2) {
+            labels.push({ pos: [xPos(3), baseY + 4.9, zPos('E') + 3.8], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(7), baseY + 1.2, zPos('C')], text: '[平置き/1段]', tier: true, accent: '#fb7185' });
+            labels.push({ pos: [xPos(11), baseY + 2.6, zPos('E') + 3.6], text: '[1段/ラック]', tier: true, accent: '#e879f9' });
+            labels.push({ pos: [xPos(11.5), baseY + 4.9, zPos('B') + 3.8], text: '[3段]', tier: true, accent: '#38bdf8' });
+          } else if (spec.floor === 3) {
+            labels.push({ pos: [xPos(3), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(7), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+            labels.push({ pos: [xPos(11), baseY + 4.9, zPos('E') + 3.7], text: '[3段]', tier: true, accent: '#38bdf8' });
+          } else if (spec.floor === 4) {
+            labels.push({ pos: [xPos(5), baseY + 3.7, zPos('E') + 3.8], text: '[2段制限]', tier: true, accent: '#fbbf24' });
+            labels.push({ pos: [xPos(11), baseY + 3.6, zPos('E') + 3.7], text: '[2段制限]', tier: true, accent: '#38bdf8' });
           }
         }
 
@@ -889,6 +971,7 @@
       // 6. レンダリングループ
       // =========================================================================
       function renderScene() {
+        if (!canvas || !ctx) return;
         // 背景グラデーション
         const grad = ctx.createLinearGradient(0, 0, 0, viewH);
         grad.addColorStop(0, '#090f1d');
@@ -989,16 +1072,20 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (const lb of labels) {
+            if (lb.tier && !state.showTiers) continue;
             const cp = toCamSpace(lb.pos, cam);
-            if (cp[2] < NEAR_CLIP + 0.5) continue;
+            if (!cp || cp[2] < NEAR_CLIP + 0.5) continue;
             const [sx, sy] = projectCamPt(cp, focal, cx0, cy0);
+            if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue;
             if (sx < -120 || sx > viewW + 120 || sy < -40 || sy > viewH + 40) continue;
 
             ctx.font = lb.small
               ? '600 10px "Inter", "Noto Sans JP", sans-serif'
-              : '700 11.5px "Noto Sans JP", "Inter", sans-serif';
-            const padX = lb.small ? 6 : 10;
-            const boxH = lb.small ? 18 : 24;
+              : lb.tier
+                ? '700 10px "Noto Sans JP", "Inter", sans-serif'
+                : '700 11.5px "Noto Sans JP", "Inter", sans-serif';
+            const padX = lb.small ? 6 : lb.tier ? 6 : 10;
+            const boxH = lb.small ? 18 : lb.tier ? 18 : 24;
             const tw = ctx.measureText(lb.text).width;
             const boxW = tw + padX * 2;
 
@@ -1006,8 +1093,7 @@
             ctx.strokeStyle = lb.accent || 'rgba(148, 163, 184, 0.45)';
             ctx.lineWidth = 1;
 
-            ctx.beginPath();
-            ctx.roundRect(sx - boxW / 2, sy - boxH / 2, boxW, boxH, 7);
+            drawRoundedRectPath(ctx, sx - boxW / 2, sy - boxH / 2, boxW, boxH, 7);
             ctx.fill();
             ctx.stroke();
 
@@ -1031,9 +1117,13 @@
             : 'floor-btn py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
         });
 
-        activeFloorBadge.textContent =
-          state.floorFilter === 'all' ? '全層（1F〜4F）' : `${state.floorFilter}F 単独表示`;
-        stackControlBox.style.opacity = state.floorFilter === 'all' ? '1' : '0.45';
+        if (activeFloorBadge) {
+          activeFloorBadge.textContent =
+            state.floorFilter === 'all' ? '全層（1F〜4F）' : `${state.floorFilter}F 単独表示`;
+        }
+        if (stackControlBox) {
+          stackControlBox.style.opacity = state.floorFilter === 'all' ? '1' : '0.45';
+        }
 
         // 歩行モード時は該当フロアの目線高さへ自動移動
         if (state.mode === 'walk') {
@@ -1076,16 +1166,16 @@
         const idx = TOUR_ORDER.indexOf(vpKey);
         if (idx >= 0) {
           state.tourIndex = idx;
-          tourStepLabel.textContent = `${idx + 1} / ${TOUR_ORDER.length}`;
+          if (tourStepLabel) tourStepLabel.textContent = `${idx + 1} / ${TOUR_ORDER.length}`;
         }
-        tourCaptionEl.textContent = vp.caption;
+        if (tourCaptionEl) tourCaptionEl.textContent = vp.caption;
       }
 
       function setMode(newMode) {
         state.mode = newMode;
         if (newMode !== 'tour') {
           state.tourPlaying = false;
-          tourPlayBtn.textContent = '自動再生';
+          if (tourPlayBtn) tourPlayBtn.textContent = '自動再生';
         }
 
         document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -1096,9 +1186,9 @@
         });
 
         if (newMode === 'walk') {
-          canvas.classList.add('walk-mode');
-          walkHudEl.classList.remove('hidden');
-          orbitHintEl.classList.add('hidden');
+          if (canvas) canvas.classList.add('walk-mode');
+          if (walkHudEl) walkHudEl.classList.remove('hidden');
+          if (orbitHintEl) orbitHintEl.classList.add('hidden');
           const fl = state.floorFilter === 'all' ? 1 : state.floorFilter;
           setFloorFilter(fl, true);
           state.walkFloor = fl;
@@ -1107,9 +1197,9 @@
           state.walkPitch = -0.03;
           showToast(`${fl}F 歩行巡回モード（目線1.7m）へ切替しました`);
         } else {
-          canvas.classList.remove('walk-mode');
-          walkHudEl.classList.add('hidden');
-          orbitHintEl.classList.remove('hidden');
+          if (canvas) canvas.classList.remove('walk-mode');
+          if (walkHudEl) walkHudEl.classList.add('hidden');
+          if (orbitHintEl) orbitHintEl.classList.remove('hidden');
           if (newMode === 'tour') {
             applyViewpoint(TOUR_ORDER[state.tourIndex]);
             showToast('ガイド巡回モード：自動再生または「次へ」で案内します');
@@ -1182,6 +1272,7 @@
       // =========================================================================
       // 8. マウス・タッチ・キーボード・UIイベント登録
       // =========================================================================
+      if (canvas) {
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       canvas.addEventListener('mousedown', (e) => {
@@ -1300,6 +1391,7 @@
         state.dragging = false;
         state.pinchDist = null;
       });
+      }
 
       // キーボード
       window.addEventListener('keydown', (e) => {
@@ -1327,20 +1419,28 @@
       bindPad('pad-right', 'right');
 
       // モード切替ボタン
-      document.getElementById('mode-orbit').addEventListener('click', () => setMode('orbit'));
-      document.getElementById('mode-walk').addEventListener('click', () => setMode('walk'));
-      document.getElementById('mode-tour').addEventListener('click', () => setMode('tour'));
+      const modeOrbitBtn = document.getElementById('mode-orbit');
+      const modeWalkBtn = document.getElementById('mode-walk');
+      const modeTourBtn = document.getElementById('mode-tour');
+      if (modeOrbitBtn) modeOrbitBtn.addEventListener('click', () => setMode('orbit'));
+      if (modeWalkBtn) modeWalkBtn.addEventListener('click', () => setMode('walk'));
+      if (modeTourBtn) modeTourBtn.addEventListener('click', () => setMode('tour'));
 
       // ドロワー開閉
       let drawerOpen = window.innerWidth >= 768;
       function syncDrawer() {
-        drawerEl.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(115%)';
+        if (drawerEl) {
+          drawerEl.style.transform = drawerOpen ? 'translateX(0)' : 'translateX(115%)';
+        }
       }
       syncDrawer();
-      document.getElementById('toggle-drawer-btn').addEventListener('click', () => {
-        drawerOpen = !drawerOpen;
-        syncDrawer();
-      });
+      const toggleDrawerBtn = document.getElementById('toggle-drawer-btn');
+      if (toggleDrawerBtn) {
+        toggleDrawerBtn.addEventListener('click', () => {
+          drawerOpen = !drawerOpen;
+          syncDrawer();
+        });
+      }
 
       // フロア選択ボタン
       document.querySelectorAll('.floor-btn').forEach((btn) => {
@@ -1348,10 +1448,12 @@
       });
 
       // 層間オフセットスライダー
-      stackSlider.addEventListener('input', () => {
-        state.stackFactor = parseFloat(stackSlider.value);
-        stackValEl.textContent = state.stackFactor.toFixed(2) + 'x';
-      });
+      if (stackSlider) {
+        stackSlider.addEventListener('input', () => {
+          state.stackFactor = parseFloat(stackSlider.value);
+          if (stackValEl) stackValEl.textContent = state.stackFactor.toFixed(2) + 'x';
+        });
+      }
 
       // クイック巡回ポイント
       document.querySelectorAll('.vp-btn').forEach((btn) => {
@@ -1359,39 +1461,52 @@
       });
 
       // ガイド巡回コントロール
-      document.getElementById('tour-prev').addEventListener('click', () => {
-        state.tourTimer = 0;
-        state.tourIndex = (state.tourIndex - 1 + TOUR_ORDER.length) % TOUR_ORDER.length;
-        applyViewpoint(TOUR_ORDER[state.tourIndex]);
-      });
-      document.getElementById('tour-next').addEventListener('click', () => {
-        state.tourTimer = 0;
-        state.tourIndex = (state.tourIndex + 1) % TOUR_ORDER.length;
-        applyViewpoint(TOUR_ORDER[state.tourIndex]);
-      });
-      tourPlayBtn.addEventListener('click', () => {
-        if (state.mode !== 'tour') setMode('tour');
-        state.tourPlaying = !state.tourPlaying;
-        state.tourTimer = 0;
-        tourPlayBtn.textContent = state.tourPlaying ? '一時停止' : '自動再生';
-      });
+      const tourPrevBtn = document.getElementById('tour-prev');
+      const tourNextBtn = document.getElementById('tour-next');
+      if (tourPrevBtn) {
+        tourPrevBtn.addEventListener('click', () => {
+          state.tourTimer = 0;
+          state.tourIndex = (state.tourIndex - 1 + TOUR_ORDER.length) % TOUR_ORDER.length;
+          applyViewpoint(TOUR_ORDER[state.tourIndex]);
+        });
+      }
+      if (tourNextBtn) {
+        tourNextBtn.addEventListener('click', () => {
+          state.tourTimer = 0;
+          state.tourIndex = (state.tourIndex + 1) % TOUR_ORDER.length;
+          applyViewpoint(TOUR_ORDER[state.tourIndex]);
+        });
+      }
+      if (tourPlayBtn) {
+        tourPlayBtn.addEventListener('click', () => {
+          if (state.mode !== 'tour') setMode('tour');
+          state.tourPlaying = !state.tourPlaying;
+          state.tourTimer = 0;
+          tourPlayBtn.textContent = state.tourPlaying ? '一時停止' : '自動再生';
+        });
+      }
 
       // レイヤーチェックボックス
-      document.getElementById('chk-beams').addEventListener('change', (e) => {
-        state.showBeams = e.target.checked;
-      });
-      document.getElementById('chk-grid').addEventListener('change', (e) => {
-        state.showGrid = e.target.checked;
-      });
-      document.getElementById('chk-labels').addEventListener('change', (e) => {
-        state.showLabels = e.target.checked;
-      });
+      const chkTiers = document.getElementById('chk-tiers');
+      const chkBeams = document.getElementById('chk-beams');
+      const chkGrid = document.getElementById('chk-grid');
+      const chkLabels = document.getElementById('chk-labels');
+      if (chkTiers) chkTiers.addEventListener('change', (e) => { state.showTiers = e.target.checked; });
+      if (chkBeams) chkBeams.addEventListener('change', (e) => { state.showBeams = e.target.checked; });
+      if (chkGrid) chkGrid.addEventListener('change', (e) => { state.showGrid = e.target.checked; });
+      if (chkLabels) chkLabels.addEventListener('change', (e) => { state.showLabels = e.target.checked; });
 
-      // 起動
-      window.onload = function () {
+      // 起動（DOMContentLoaded / load 両対応で確実に開始）
+      let loopStarted = false;
+      function startLoop() {
+        if (loopStarted) return;
+        loopStarted = true;
         resizeCanvas();
         requestAnimationFrame(tick);
-      };
+      }
+      window.addEventListener('DOMContentLoaded', startLoop);
+      window.addEventListener('load', startLoop);
+      startLoop();
     })();
   </script>
 </body>
